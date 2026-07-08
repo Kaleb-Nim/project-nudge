@@ -75,13 +75,28 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| (populated by roadmap) | | |
+| TRCK-01 | Phase 1 | Pending |
+| TRCK-02 | Phase 1 | Pending |
+| TRCK-03 | Phase 1 | Pending |
+| STAT-01 | Phase 1 | Pending |
+| STAT-02 | Phase 1 | Pending |
+| NUDG-01 | Phase 1 | Pending |
+| DLVR-01 | Phase 1 | Pending |
+| GATE-01 | Phase 2 | Pending |
+| GATE-02 | Phase 2 | Pending |
+| GATE-03 | Phase 2 | Pending |
+| NUDG-02 | Phase 3 | Pending |
+| NUDG-03 | Phase 3 | Pending |
+| DLVR-02 | Phase 4 | Pending |
+| OPSR-01 | Phase 4 | Pending |
+| OPSR-02 | Phase 4 | Pending |
+| OPSR-03 | Phase 4 | Pending |
 
 **Coverage:**
 - v1 requirements: 16 total
-- Mapped to phases: 0
-- Unmapped: 16 ⚠️ (pending roadmap)
+- Mapped to phases: 16
+- Unmapped: 0 ✓
 
 ---
 *Requirements defined: 2026-07-08*
-*Last updated: 2026-07-08 after initial definition*
+*Last updated: 2026-07-08 after roadmap creation (16/16 requirements mapped)*
