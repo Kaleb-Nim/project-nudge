@@ -33,9 +33,9 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans**: 3 plans
 
 Plans:
-- [ ] 01-01: `check.py` skeleton — config + state loading, GitHub REST poller (explicit default_branch, private-repo PAT), atomic write-then-rename state
-- [ ] 01-02: Staleness threshold + deterministic nudge content (repo, last commit message, hours inactive)
-- [ ] 01-03: Wire `hermes cron` job + Telegram gateway delivery; run the full loop locally end-to-end
+- [ ] 01-01-PLAN.md — `check.py` skeleton: config + state load, GitHub two-call default_branch-explicit poller (NUDGE_GITHUB_TOKEN), atomic write-then-rename state (TDD, mocked HTTP)
+- [ ] 01-02-PLAN.md — staleness threshold from `pushed_at` + deterministic plain-text nudge (repo, last commit subject, hours inactive) + `--no-agent` stdout contract (TDD)
+- [ ] 01-03-PLAN.md — deploy to `~/.hermes/`, PAT + Telegram pairing, register `hermes cron --no-agent` job, live end-to-end nudge + fail-loud verification
 
 ### Phase 2: Deterministic Gating
 **Goal**: Nudges stay welcome — the deterministic script sends at most one nudge per repo per day, only during Singapore waking hours, and never wakes the LLM when nothing is stale.
