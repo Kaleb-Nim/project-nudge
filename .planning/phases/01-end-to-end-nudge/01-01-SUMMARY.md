@@ -187,3 +187,7 @@ None for this plan. `NUDGE_GITHUB_TOKEN` creation and Telegram pairing are expli
 ---
 *Phase: 01-end-to-end-nudge*
 *Completed: 2026-07-09*
+
+## Self-Check: PASSED
+
+All created files verified present on disk (src/check.py, config/config.example.json, tests/test_check.py, .gitignore, this SUMMARY.md). All 5 commit hashes verified present in git log (1c1bdbf, 217d812, b4caf27, 383a8d0, f24df4e).
