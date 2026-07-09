@@ -180,3 +180,7 @@ None for this plan. Live GitHub/Telegram credential wiring remains deferred to P
 ---
 *Phase: 01-end-to-end-nudge*
 *Completed: 2026-07-09*
+
+## Self-Check: PASSED
+
+All created/modified files verified present on disk (src/check.py, tests/test_check.py, this SUMMARY.md). All 5 commit hashes verified present in git log (c7ce486, b7efe79, 3664607, cd04abd, b140304).
