@@ -178,9 +178,26 @@ def resolve_threshold(repo_cfg: dict, cfg: dict) -> float:
     return repo_cfg.get("stale_hours", cfg["default_stale_hours"])
 
 
+def format_nudge(repo_cfg: dict, info: dict, hours: float) -> str:
+    """Build the plain-text nudge body for one stale repo: names
+    {owner}/{repo}, states how long it has been quiet, and quotes the
+    last commit subject line. Plain text only — no MarkdownV2 markup or
+    manual escaping; Hermes' Telegram adapter owns escaping and falls
+    back to plain text on parse failure.
+    """
+    owner = repo_cfg["owner"]
+    repo = repo_cfg["repo"]
+    subject = info["message"]
+    return (
+        f"{owner}/{repo} has been quiet for {hours:.0f}h.\n"
+        f'Last commit: "{subject}"'
+    )
+
+
 def main() -> int:
-    """Poll every tracked repo and persist state. Phase 1 (Plan 01-01)
-    does not yet compute staleness or print a nudge — that is Plan 01-02.
+    """Poll every tracked repo, persist state, and print the joined
+    nudge blocks for any stale repos (empty stdout when nothing is
+    stale — the Hermes --no-agent silent-tick contract).
     """
     try:
         token = get_github_token()
@@ -198,16 +215,30 @@ def main() -> int:
         return 1
 
     state = load_state(DEFAULT_STATE_PATH)
+    nudge_lines: list[str] = []
 
     try:
         for repo_cfg in cfg.get("repos", []):
             info = fetch_repo_activity(repo_cfg["owner"], repo_cfg["repo"], token)
             update_state(state, repo_cfg, info)
+            hours = hours_inactive(info["pushed_at"])
+            threshold = resolve_threshold(repo_cfg, cfg)
+            if hours >= threshold:
+                nudge_lines.append(format_nudge(repo_cfg, info, hours))
+    except Exception as exc:  # noqa: BLE001 - deliberately broad: any
+        # unexpected failure must surface as a visible cron error alert
+        # (non-zero exit) rather than fail silently.
+        msg = f"check.py failed unexpectedly: {exc}"
+        print(msg, file=sys.stderr)
+        return 1
     finally:
         # Always persist whatever state we gathered, even on a mid-loop
         # failure, so a transient error on one repo doesn't lose progress
         # already made on others.
         save_state_atomic(state, DEFAULT_STATE_PATH)
+
+    if nudge_lines:
+        print("\n\n".join(nudge_lines))
 
     return 0
 
