@@ -11,8 +11,30 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import tempfile
+import urllib.request
 from pathlib import Path
+
+API_VERSION = "2022-11-28"
+
+# Repo root: src/check.py -> src/ -> repo root. Overridable via env vars so
+# a deployed copy (e.g. ~/.hermes/scripts/project-nudge/check.py) can point
+# at its own sibling config.json / state.json without code changes.
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_CONFIG_PATH = Path(
+    os.environ.get("NUDGE_CONFIG_PATH", str(_REPO_ROOT / "config" / "config.json"))
+)
+DEFAULT_STATE_PATH = Path(
+    os.environ.get("NUDGE_STATE_PATH", str(_REPO_ROOT / "state.json"))
+)
+
+
+class MissingTokenError(RuntimeError):
+    """Raised when NUDGE_GITHUB_TOKEN is unset. Never fall back to an
+    unauthenticated GitHub request — private-repo access requires auth and
+    the unauthenticated rate limit is far lower.
+    """
 
 
 def load_config(path) -> dict:
@@ -56,3 +78,113 @@ def save_state_atomic(state: dict, path) -> None:
     except BaseException:
         Path(tmp_path).unlink(missing_ok=True)
         raise
+
+
+def get_github_token() -> str:
+    """Read the tracked-repo PAT from NUDGE_GITHUB_TOKEN (NOT GITHUB_TOKEN —
+    Hermes strips its own GITHUB_TOKEN from cron subprocesses, since that
+    var is reserved for Hermes' own Skills Hub). Fails loudly when unset;
+    never falls back to an unauthenticated request.
+    """
+    token = os.environ.get("NUDGE_GITHUB_TOKEN")
+    if not token:
+        raise MissingTokenError(
+            "NUDGE_GITHUB_TOKEN is not set. Set it in ~/.hermes/.env "
+            "(a fine-grained GitHub PAT, Contents: Read-only). "
+            "check.py never falls back to unauthenticated GitHub calls."
+        )
+    return token
+
+
+def _get(url: str, token: str) -> dict:
+    """Authenticated GET against the GitHub REST API. 15s timeout is
+    mandatory so a network stall cannot exceed Hermes' 120s cron script
+    timeout.
+    """
+    req = urllib.request.Request(
+        url,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": API_VERSION,
+            "User-Agent": "project-nudge/1.0",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        return json.loads(resp.read())
+
+
+def fetch_repo_activity(owner: str, repo: str, token: str) -> dict:
+    """Two-call, default_branch-explicit fetch. Never assumes the default
+    branch is 'main' — always reads repo_obj['default_branch'] and uses it
+    for the second (commits) call.
+    """
+    repo_obj = _get(f"https://api.github.com/repos/{owner}/{repo}", token)
+    branch = repo_obj["default_branch"]
+    commit_obj = _get(
+        f"https://api.github.com/repos/{owner}/{repo}/commits/{branch}", token
+    )
+    return {
+        "sha": commit_obj["sha"],
+        "message": commit_obj["commit"]["message"].splitlines()[0],
+        "commit_date": commit_obj["commit"]["author"]["date"],
+        "pushed_at": repo_obj["pushed_at"],
+        "default_branch": branch,
+    }
+
+
+def update_state(state: dict, repo_cfg: dict, info: dict) -> dict:
+    """Update (or create) the "owner/repo" state entry with the latest
+    poll result. Preserves the forward-compatible null nudge fields —
+    Phase 1 never reads them, but writing them now avoids a Phase 2
+    migration.
+    """
+    key = f"{repo_cfg['owner']}/{repo_cfg['repo']}"
+    entry = state.get(key) or {
+        "last_seen_sha": None,
+        "last_activity_at": None,
+        "last_nudge_attempted_at": None,
+        "last_nudge_date_sgt": None,
+    }
+    entry["last_seen_sha"] = info["sha"]
+    entry["last_activity_at"] = info["pushed_at"]
+    state[key] = entry
+    return state
+
+
+def main() -> int:
+    """Poll every tracked repo and persist state. Phase 1 (Plan 01-01)
+    does not yet compute staleness or print a nudge — that is Plan 01-02.
+    """
+    try:
+        token = get_github_token()
+    except MissingTokenError as exc:
+        print(str(exc), file=sys.stderr)
+        print(str(exc))
+        return 1
+
+    try:
+        cfg = load_config(DEFAULT_CONFIG_PATH)
+    except (FileNotFoundError, json.JSONDecodeError) as exc:
+        msg = f"check.py failed: could not load config at {DEFAULT_CONFIG_PATH}: {exc}"
+        print(msg, file=sys.stderr)
+        print(msg)
+        return 1
+
+    state = load_state(DEFAULT_STATE_PATH)
+
+    try:
+        for repo_cfg in cfg.get("repos", []):
+            info = fetch_repo_activity(repo_cfg["owner"], repo_cfg["repo"], token)
+            update_state(state, repo_cfg, info)
+    finally:
+        # Always persist whatever state we gathered, even on a mid-loop
+        # failure, so a transient error on one repo doesn't lose progress
+        # already made on others.
+        save_state_atomic(state, DEFAULT_STATE_PATH)
+
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
