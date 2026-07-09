@@ -4,9 +4,12 @@ Run with: PYTHONPATH=src python3 -m unittest discover -s tests -p 'test_*.py'
 """
 from __future__ import annotations
 
+import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import check
 
@@ -93,6 +96,119 @@ class TestConfigState(unittest.TestCase):
             reloaded = check.load_state(path)
             self.assertEqual(set(reloaded.keys()), set(state.keys()))
             self.assertEqual(reloaded, state)
+
+
+class _FakeResponse:
+    def __init__(self, payload):
+        self._payload = json.dumps(payload).encode("utf-8")
+
+    def read(self):
+        return self._payload
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc_info):
+        return False
+
+
+REPO_PAYLOAD = {
+    "default_branch": "master",
+    "pushed_at": "2026-07-08T03:12:00Z",
+}
+
+COMMIT_PAYLOAD = {
+    "sha": "abc123def456",
+    "commit": {
+        "message": "Fix the thing\n\nLonger body explaining details.",
+        "author": {"date": "2026-07-08T03:10:00Z"},
+    },
+}
+
+
+class TestPoller(unittest.TestCase):
+    def test_get_builds_authenticated_request_headers(self):
+        captured = {}
+
+        def fake_urlopen(req, timeout=None):
+            captured["req"] = req
+            captured["timeout"] = timeout
+            return _FakeResponse({"ok": True})
+
+        with mock.patch("urllib.request.urlopen", fake_urlopen):
+            check._get("https://api.github.com/repos/o/r", "sekret-token")
+
+        req = captured["req"]
+        self.assertEqual(req.get_header("Authorization"), "Bearer sekret-token")
+        self.assertEqual(req.get_header("Accept"), "application/vnd.github+json")
+        self.assertEqual(req.get_header("X-github-api-version"), check.API_VERSION)
+        self.assertTrue(req.get_header("User-agent"))
+        self.assertEqual(captured["timeout"], 15)
+
+    def test_fetch_repo_activity_uses_default_branch_not_hardcoded_main(self):
+        calls = []
+
+        def fake_urlopen(req, timeout=None):
+            calls.append(req.full_url)
+            if req.full_url.endswith("/commits/master"):
+                return _FakeResponse(COMMIT_PAYLOAD)
+            return _FakeResponse(REPO_PAYLOAD)
+
+        with mock.patch("urllib.request.urlopen", fake_urlopen):
+            info = check.fetch_repo_activity("Kaleb-Nim", "project-nudge", "sekret-token")
+
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(calls[0], "https://api.github.com/repos/Kaleb-Nim/project-nudge")
+        self.assertTrue(calls[1].endswith("/commits/master"))
+        self.assertNotIn("/commits/main", calls[1])
+        self.assertEqual(info["sha"], "abc123def456")
+        self.assertEqual(info["message"], "Fix the thing")
+        self.assertEqual(info["commit_date"], "2026-07-08T03:10:00Z")
+        self.assertEqual(info["pushed_at"], "2026-07-08T03:12:00Z")
+        self.assertEqual(info["default_branch"], "master")
+
+    def test_get_github_token_raises_when_unset_names_the_var(self):
+        env = dict(os.environ)
+        env.pop("NUDGE_GITHUB_TOKEN", None)
+        with mock.patch.dict(os.environ, env, clear=True):
+            with self.assertRaises(check.MissingTokenError) as ctx:
+                check.get_github_token()
+        self.assertIn("NUDGE_GITHUB_TOKEN", str(ctx.exception))
+
+    def test_missing_token_env_var_fails_loud_never_unauthenticated(self):
+        called = {"urlopen": False}
+
+        def fake_urlopen(req, timeout=None):
+            called["urlopen"] = True
+            return _FakeResponse(REPO_PAYLOAD)
+
+        env = dict(os.environ)
+        env.pop("NUDGE_GITHUB_TOKEN", None)
+
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch(
+            "urllib.request.urlopen", fake_urlopen
+        ):
+            exit_code = check.main()
+
+        self.assertNotEqual(exit_code, 0)
+        self.assertFalse(called["urlopen"])
+
+    def test_update_state_sets_sha_and_activity_leaves_nudge_fields_null(self):
+        state = {}
+        repo_cfg = {"owner": "Kaleb-Nim", "repo": "project-nudge", "stale_hours": 20}
+        info = {
+            "sha": "abc123def456",
+            "message": "Fix the thing",
+            "commit_date": "2026-07-08T03:10:00Z",
+            "pushed_at": "2026-07-08T03:12:00Z",
+            "default_branch": "master",
+        }
+        check.update_state(state, repo_cfg, info)
+        entry = state["Kaleb-Nim/project-nudge"]
+        self.assertEqual(entry["last_seen_sha"], "abc123def456")
+        self.assertEqual(entry["last_activity_at"], "2026-07-08T03:12:00Z")
+        self.assertIsNone(entry["last_nudge_attempted_at"])
+        self.assertIsNone(entry["last_nudge_date_sgt"])
 
 
 if __name__ == "__main__":
