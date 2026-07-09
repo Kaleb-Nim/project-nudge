@@ -14,6 +14,7 @@ import os
 import sys
 import tempfile
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
 API_VERSION = "2022-11-28"
@@ -150,6 +151,31 @@ def update_state(state: dict, repo_cfg: dict, info: dict) -> dict:
     entry["last_activity_at"] = info["pushed_at"]
     state[key] = entry
     return state
+
+
+def hours_inactive(iso_timestamp: str) -> float:
+    """Hours elapsed between now (UTC) and the given ISO-8601 UTC timestamp.
+
+    Accepts both a trailing "Z" suffix (GitHub's format) and an explicit
+    "+00:00" offset — both parse to the same instant and yield equal
+    results. Staleness is always computed from this function against
+    pushed_at (the TRCK-02 "last touched" signal), never commit_date.
+    """
+    ts = iso_timestamp
+    if ts.endswith("Z"):
+        ts = ts[:-1] + "+00:00"
+    parsed = datetime.fromisoformat(ts)
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    delta = datetime.now(timezone.utc) - parsed
+    return delta.total_seconds() / 3600
+
+
+def resolve_threshold(repo_cfg: dict, cfg: dict) -> float:
+    """Per-repo stale_hours override when present, else the config-wide
+    default_stale_hours.
+    """
+    return repo_cfg.get("stale_hours", cfg["default_stale_hours"])
 
 
 def main() -> int:
