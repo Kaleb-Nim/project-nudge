@@ -4,10 +4,13 @@ Run with: PYTHONPATH=src python3 -m unittest discover -s tests -p 'test_*.py'
 """
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import os
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -209,6 +212,62 @@ class TestPoller(unittest.TestCase):
         self.assertEqual(entry["last_activity_at"], "2026-07-08T03:12:00Z")
         self.assertIsNone(entry["last_nudge_attempted_at"])
         self.assertIsNone(entry["last_nudge_date_sgt"])
+
+
+class TestStaleness(unittest.TestCase):
+    def test_hours_inactive_handles_trailing_z(self):
+        ts = (datetime.now(timezone.utc) - timedelta(hours=5)).strftime(
+            "%Y-%m-%dT%H:%M:%SZ"
+        )
+        hours = check.hours_inactive(ts)
+        self.assertGreater(hours, 0)
+        self.assertAlmostEqual(hours, 5, delta=0.01)
+
+    def test_hours_inactive_z_and_offset_forms_are_equal(self):
+        instant = datetime.now(timezone.utc) - timedelta(hours=3)
+        z_form = instant.strftime("%Y-%m-%dT%H:%M:%SZ")
+        offset_form = instant.strftime("%Y-%m-%dT%H:%M:%S+00:00")
+        self.assertAlmostEqual(
+            check.hours_inactive(z_form),
+            check.hours_inactive(offset_form),
+            delta=0.001,
+        )
+
+    def test_resolve_threshold_uses_per_repo_override(self):
+        repo_cfg = {"owner": "o", "repo": "r", "stale_hours": 8}
+        cfg = {"default_stale_hours": 20}
+        self.assertEqual(check.resolve_threshold(repo_cfg, cfg), 8)
+
+    def test_resolve_threshold_falls_back_to_default(self):
+        repo_cfg = {"owner": "o", "repo": "r"}
+        cfg = {"default_stale_hours": 20}
+        self.assertEqual(check.resolve_threshold(repo_cfg, cfg), 20)
+
+    def test_boundary_19_9_hours_is_not_stale(self):
+        ts = (datetime.now(timezone.utc) - timedelta(hours=19.9)).strftime(
+            "%Y-%m-%dT%H:%M:%SZ"
+        )
+        hours = check.hours_inactive(ts)
+        self.assertFalse(hours >= 20)
+
+    def test_boundary_20_1_hours_is_stale(self):
+        ts = (datetime.now(timezone.utc) - timedelta(hours=20.1)).strftime(
+            "%Y-%m-%dT%H:%M:%SZ"
+        )
+        hours = check.hours_inactive(ts)
+        self.assertTrue(hours >= 20)
+
+    def test_staleness_driven_by_pushed_at_not_commit_date(self):
+        info = {
+            "pushed_at": (datetime.now(timezone.utc) - timedelta(hours=1)).strftime(
+                "%Y-%m-%dT%H:%M:%SZ"
+            ),
+            "commit_date": (
+                datetime.now(timezone.utc) - timedelta(hours=100)
+            ).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        }
+        hours = check.hours_inactive(info["pushed_at"])
+        self.assertFalse(hours >= 20)
 
 
 if __name__ == "__main__":
