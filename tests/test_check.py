@@ -270,5 +270,108 @@ class TestStaleness(unittest.TestCase):
         self.assertFalse(hours >= 20)
 
 
+class TestNudgeContent(unittest.TestCase):
+    def test_format_nudge_contains_repo_hours_and_subject(self):
+        repo_cfg = {"owner": "Kaleb-Nim", "repo": "project-nudge"}
+        info = {"message": "Fix the thing"}
+        text = check.format_nudge(repo_cfg, info, 24.3)
+        self.assertIn("Kaleb-Nim/project-nudge", text)
+        self.assertRegex(text, r"\d+h")
+        self.assertIn("Fix the thing", text)
+
+    def test_format_nudge_has_no_markdownv2_escaping(self):
+        repo_cfg = {"owner": "o", "repo": "r"}
+        info = {"message": "Fix *the* thing"}
+        text = check.format_nudge(repo_cfg, info, 20.0)
+        self.assertNotIn("\\", text)
+
+    @staticmethod
+    def _make_config_and_state_paths(tmp, repos):
+        config_path = Path(tmp) / "config.json"
+        state_path = Path(tmp) / "state.json"
+        cfg = {
+            "default_stale_hours": 20,
+            "repos": [{"owner": o, "repo": r} for o, r, _, _ in repos],
+        }
+        config_path.write_text(json.dumps(cfg))
+        return config_path, state_path
+
+    def _run_main(self, repos, tmp):
+        """repos: list of (owner, repo, hours_ago, message) tuples."""
+        config_path, state_path = self._make_config_and_state_paths(tmp, repos)
+
+        info_by_repo = {}
+        for owner, repo, hours_ago, message in repos:
+            pushed_at = (
+                datetime.now(timezone.utc) - timedelta(hours=hours_ago)
+            ).strftime("%Y-%m-%dT%H:%M:%SZ")
+            info_by_repo[(owner, repo)] = {
+                "sha": "abc123",
+                "message": message,
+                "commit_date": pushed_at,
+                "pushed_at": pushed_at,
+                "default_branch": "main",
+            }
+
+        def fake_fetch(owner, repo, token):
+            return info_by_repo[(owner, repo)]
+
+        with mock.patch.dict(
+            os.environ, {"NUDGE_GITHUB_TOKEN": "sekret-token"}
+        ), mock.patch("check.DEFAULT_CONFIG_PATH", config_path), mock.patch(
+            "check.DEFAULT_STATE_PATH", state_path
+        ), mock.patch(
+            "check.fetch_repo_activity", fake_fetch
+        ):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                exit_code = check.main()
+        return exit_code, buf.getvalue(), state_path
+
+    def test_main_all_fresh_prints_empty_stdout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            exit_code, out, _ = self._run_main(
+                [("Kaleb-Nim", "project-nudge", 1, "Fresh commit")], tmp
+            )
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(out, "")
+
+    def test_main_one_stale_repo_prints_one_nudge_block(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            exit_code, out, _ = self._run_main(
+                [("Kaleb-Nim", "project-nudge", 25, "Old commit")], tmp
+            )
+        self.assertEqual(exit_code, 0)
+        self.assertIn("Kaleb-Nim/project-nudge", out)
+        self.assertIn("Old commit", out)
+
+    def test_main_two_stale_repos_prints_two_blocks_separated_by_blank_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            exit_code, out, _ = self._run_main(
+                [
+                    ("Kaleb-Nim", "project-nudge", 25, "Old commit A"),
+                    ("Kaleb-Nim", "other-repo", 30, "Old commit B"),
+                ],
+                tmp,
+            )
+        self.assertEqual(exit_code, 0)
+        blocks = out.split("\n\n")
+        self.assertEqual(len(blocks), 2)
+        self.assertIn("Old commit A", blocks[0])
+        self.assertIn("Old commit B", blocks[1])
+
+    def test_state_saved_even_when_no_repo_is_stale(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, _, state_path = self._run_main(
+                [("Kaleb-Nim", "project-nudge", 1, "Fresh commit")], tmp
+            )
+            self.assertTrue(state_path.exists())
+            state = check.load_state(state_path)
+            self.assertIn("Kaleb-Nim/project-nudge", state)
+            self.assertIsNotNone(
+                state["Kaleb-Nim/project-nudge"]["last_activity_at"]
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
