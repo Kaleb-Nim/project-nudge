@@ -34,6 +34,10 @@ Last commit: "feat(01-02): implement nudge text formatting and main stdout contr
 
 Delivered to Telegram by the Hermes gateway. Phase 3 adds the LLM-composed next-step suggestion on top of this deterministic core.
 
+## Demo video
+
+[Watch the demo](https://youtu.be/G1eiyXSVKZY)
+
 ## Quick demo (no 20-hour wait)
 
 The staleness threshold is config, not code — so the whole real pipeline (GitHub poll → staleness decision → atomic state write → Telegram delivery) can be demoed live in seconds:
