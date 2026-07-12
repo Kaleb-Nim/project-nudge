@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [ ] **Phase 1: End-to-End Nudge** - A stale tracked repo produces a real Telegram nudge via a hermes cron job (deterministic, no LLM yet)
 - [ ] **Phase 2: Deterministic Gating** - Nudges respect the noise budget: at most one per repo per day, waking hours only, all decided in code
-- [ ] **Phase 3: Context-Rich LLM Nudges** - Each nudge carries an LLM-written, grounded next step in an encouraging tone
+- [x] **Phase 3: Context-Rich LLM Nudges** - Each nudge carries an LLM-written, grounded next step in an encouraging tone (completed 2026-07-12)
 - [ ] **Phase 4: Ops Hardening & ECS Deploy** - The pipeline runs reliably on the always-on ECS box and loudly surfaces its own failures
 
 ## Phase Details
@@ -75,12 +75,12 @@ Plans:
   3. The LLM runs only after the deterministic gate has confirmed a stale, eligible repo — it composes message text and never decides whether to send.
   4. If LLM output is missing or too generic, a fallback message still delivers the required context and a next step (the nudge is never empty).
 
-**Plans**: 1/2 plans executed
+**Plans**: 2/2 plans complete
 
 Plans:
 
 - [x] 03-01-PLAN.md — `scripts/nudge/SKILL.md` composition skill: grounded next step + tone guardrails + Telegram format, consuming the check.py candidate JSON contract (NUDG-02, NUDG-03)
-- [ ] 03-02-PLAN.md — deterministic never-empty fallback (`nudge_fallback.py`: compose_fallback_nudge + is_too_generic) with pytest, for missing/too-generic LLM output (NUDG-02, NUDG-03)
+- [x] 03-02-PLAN.md — deterministic never-empty fallback (`nudge_fallback.py`: compose_fallback_nudge + is_too_generic) with pytest, for missing/too-generic LLM output (NUDG-02, NUDG-03)
 
 ### Phase 4: Ops Hardening & ECS Deploy
 
@@ -112,5 +112,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 |-------|----------------|--------|-----------|
 | 1. End-to-End Nudge | 0/3 | Not started | - |
 | 2. Deterministic Gating | 0/2 | Not started | - |
-| 3. Context-Rich LLM Nudges | 1/2 | In Progress|  |
+| 3. Context-Rich LLM Nudges | 2/2 | Complete   | 2026-07-12 |
 | 4. Ops Hardening & ECS Deploy | 0/3 | Not started | - |
