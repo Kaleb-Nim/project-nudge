@@ -4,6 +4,8 @@ How to deploy `check.py`, register it as a Hermes cron job, and verify it
 delivers a real Telegram nudge. Everything below runs on the local Mac
 (Phase 1 scope) — ECS deployment is Phase 4.
 
+Repo: https://github.com/Kaleb-Nim/project-nudge
+
 ## Prerequisites
 
 Before registering the cron job, both of these must be true:
@@ -43,6 +45,29 @@ not duplicate or overwrite an existing override), pointing them at
 manually, but if you ever hand-run `check.py` outside the cron path,
 remember it needs these two vars set or it will read/write the wrong
 files.
+
+## Tracking multiple repos
+
+`config.json`'s `repos` array can hold any number of tracked repos, each
+with its own optional `stale_hours` override (falls back to
+`default_stale_hours` if omitted). The deployed config currently tracks:
+
+```json
+{
+  "default_stale_hours": 20,
+  "repos": [
+    { "owner": "Kaleb-Nim", "repo": "project-nudge", "stale_hours": 20 },
+    { "owner": "Kaleb-Nim", "repo": "overlay-notes", "stale_hours": 20 },
+    { "owner": "Kaleb-Nim", "repo": "nim-kaleb", "stale_hours": 20 }
+  ]
+}
+```
+
+`check.py` evaluates every repo in the array on each run and emits one
+nudge line per stale repo (or none if all are fresh). `creator-analytics`
+was requested but no repo with that name (or a close match) exists under
+the `Kaleb-Nim` account — add it to `config.json` once the correct repo
+name is confirmed; no code change is needed, only a config entry.
 
 ## Deploy
 
@@ -112,6 +137,35 @@ To confirm the fail-loud side, temporarily break the config (e.g. point
 it at a non-existent repo, or rename `NUDGE_GITHUB_TOKEN` in `.env`) and
 run again — confirm a visible Hermes watchdog error alert is delivered,
 never silence. Restore afterward.
+
+## Repeated-nudge caveat (Phase 1 has no once-per-day gate)
+
+Phase 1's `check.py` re-evaluates staleness fresh on every tick — it has
+**no "already nudged today" suppression**. As long as a tracked repo stays
+stale (no new push), every cron tick that fires will emit another nudge
+line for it. At the registered `every 30m` schedule with a live gateway,
+this means a stale repo re-nudges every 30 minutes indefinitely, not once
+a day. The once-per-day / quiet-hours gate (tracked via
+`last_nudge_attempted_at` / `last_nudge_date_sgt` already present in
+`state.json`, but not yet enforced by `check.py`) is explicit Phase 2
+scope — see `.planning/PROJECT.md`'s noise-budget constraint. Until then,
+either accept the repeated nudges during local verification (this repo
+manually runs `hermes cron run <job_id>` rather than leaving the gateway
+running unattended) or keep the schedule coarse and the gateway off
+between deliberate test runs.
+
+## Gateway must be running for scheduled fires
+
+`hermes cron create` only registers the job's schedule — it does **not**
+start the background process that watches the clock and fires jobs
+automatically. `hermes cron list` / `hermes cron status` will show
+"⚠ Gateway is not running — jobs won't fire automatically" until you run
+`hermes gateway install` (or `sudo hermes gateway install --system` on a
+Linux server) and the gateway process is actually up. For manual
+verification (this plan's live checks) you don't need the gateway
+running at all — `hermes cron run <job_id>` fires a single job
+synchronously regardless of gateway state. Only *scheduled, unattended*
+`every 30m` fires require the gateway to be installed and running.
 
 ## Diagnostics
 
