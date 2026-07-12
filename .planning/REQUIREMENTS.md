@@ -9,14 +9,14 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Tracking
 
-- [ ] **TRCK-01**: User can list tracked GitHub repos in a config file (owner/repo, optional per-repo threshold override), and the agent checks exactly that list
-- [ ] **TRCK-02**: Agent detects each tracked repo's last activity via the GitHub API `pushed_at` field, authenticated with a fine-grained read-only PAT that works for private repos
-- [ ] **TRCK-03**: Agent flags a repo as stale when its inactivity exceeds the configured threshold (default ~20 hours)
+- [x] **TRCK-01**: User can list tracked GitHub repos in a config file (owner/repo, optional per-repo threshold override), and the agent checks exactly that list
+- [x] **TRCK-02**: Agent detects each tracked repo's last activity via the GitHub API `pushed_at` field, authenticated with a fine-grained read-only PAT that works for private repos
+- [x] **TRCK-03**: Agent flags a repo as stale when its inactivity exceeds the configured threshold (default ~20 hours)
 
 ### State
 
-- [ ] **STAT-01**: Agent persists per-repo state (last activity seen, last nudge sent) in a plain JSON file written atomically by the deterministic script — never LLM-curated memory
-- [ ] **STAT-02**: State survives process restarts and box reboots — no duplicate nudges and no forgotten nudges after a restart
+- [x] **STAT-01**: Agent persists per-repo state (last activity seen, last nudge sent) in a plain JSON file written atomically by the deterministic script — never LLM-curated memory
+- [x] **STAT-02**: State survives process restarts and box reboots — no duplicate nudges and no forgotten nudges after a restart
 
 ### Gating
 
@@ -26,13 +26,13 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Nudge
 
-- [ ] **NUDG-01**: Nudge includes the repo name, last commit message, and how long the repo has been inactive
+- [x] **NUDG-01**: Nudge includes the repo name, last commit message, and how long the repo has been inactive
 - [ ] **NUDG-02**: Nudge includes an LLM-written suggested next step grounded in recent commit context (composed by the Hermes agent from the script's stdout)
 - [ ] **NUDG-03**: Nudge tone is neutral-to-encouraging with a concrete next step — never guilt/shaming copy
 
 ### Delivery
 
-- [ ] **DLVR-01**: Nudges are delivered to Kaleb's Telegram chat via the Hermes Telegram gateway (bot token + approved pairing, `TELEGRAM_HOME_CHANNEL` as cron delivery target)
+- [x] **DLVR-01**: Nudges are delivered to Kaleb's Telegram chat via the Hermes Telegram gateway (bot token + approved pairing, `TELEGRAM_HOME_CHANNEL` as cron delivery target)
 - [ ] **DLVR-02**: A cron-run failure (script error, agent/provider crash) still produces a Telegram message rather than dying silently (Hermes failure-delivery path verified working)
 
 ### Operations
@@ -75,13 +75,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TRCK-01 | Phase 1 | Pending |
-| TRCK-02 | Phase 1 | Pending |
-| TRCK-03 | Phase 1 | Pending |
-| STAT-01 | Phase 1 | Pending |
-| STAT-02 | Phase 1 | Pending |
-| NUDG-01 | Phase 1 | Pending |
-| DLVR-01 | Phase 1 | Pending |
+| TRCK-01 | Phase 1 | Complete |
+| TRCK-02 | Phase 1 | Complete |
+| TRCK-03 | Phase 1 | Complete |
+| STAT-01 | Phase 1 | Complete |
+| STAT-02 | Phase 1 | Complete |
+| NUDG-01 | Phase 1 | Complete |
+| DLVR-01 | Phase 1 | Complete |
 | GATE-01 | Phase 2 | Pending |
 | GATE-02 | Phase 2 | Pending |
 | GATE-03 | Phase 2 | Pending |
@@ -93,6 +93,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | OPSR-03 | Phase 4 | Pending |
 
 **Coverage:**
+
 - v1 requirements: 16 total
 - Mapped to phases: 16
 - Unmapped: 0 ✓

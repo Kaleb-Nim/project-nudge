@@ -117,7 +117,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. End-to-End Nudge | 3/3 | Complete   | 2026-07-12 |
+| 1. End-to-End Nudge | 3/3 | Complete    | 2026-07-12 |
 | 2. Deterministic Gating | 0/2 | Not started | - |
 | 3. Context-Rich LLM Nudges | 0/2 | Not started | - |
 | 4. Ops Hardening & ECS Deploy | 0/3 | Not started | - |
