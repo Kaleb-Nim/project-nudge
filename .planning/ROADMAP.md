@@ -13,7 +13,7 @@ Project Nudge starts by proving the whole pipeline end-to-end: a deterministic `
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: End-to-End Nudge** - A stale tracked repo produces a real Telegram nudge via a hermes cron job (deterministic, no LLM yet)
+- [x] **Phase 1: End-to-End Nudge** - A stale tracked repo produces a real Telegram nudge via a hermes cron job (deterministic, no LLM yet) (completed 2026-07-12)
 - [ ] **Phase 2: Deterministic Gating** - Nudges respect the noise budget: at most one per repo per day, waking hours only, all decided in code
 - [ ] **Phase 3: Context-Rich LLM Nudges** - Each nudge carries an LLM-written, grounded next step in an encouraging tone
 - [ ] **Phase 4: Ops Hardening & ECS Deploy** - The pipeline runs reliably on the always-on ECS box and loudly surfaces its own failures
@@ -34,7 +34,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. Per-repo state (last activity seen, last nudge sent) is written atomically to a JSON file and survives a process restart with no double-fire and no forgotten nudge.
   5. The whole cycle runs unattended as a `hermes cron` job, delivering through the Hermes Telegram gateway.
 
-**Plans**: 2/3 plans executed
+**Plans**: 3/3 plans complete
 
 Plans:
 **Wave 1**
@@ -47,7 +47,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 
-- [ ] 01-03-PLAN.md — deploy to `~/.hermes/`, PAT + Telegram pairing, register `hermes cron --no-agent` job, live end-to-end nudge + fail-loud verification
+- [x] 01-03-PLAN.md — deploy to `~/.hermes/`, PAT + Telegram pairing, register `hermes cron --no-agent` job, live end-to-end nudge + fail-loud verification
 
 ### Phase 2: Deterministic Gating
 
@@ -117,7 +117,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. End-to-End Nudge | 2/3 | In Progress|  |
+| 1. End-to-End Nudge | 3/3 | Complete   | 2026-07-12 |
 | 2. Deterministic Gating | 0/2 | Not started | - |
 | 3. Context-Rich LLM Nudges | 0/2 | Not started | - |
 | 4. Ops Hardening & ECS Deploy | 0/3 | Not started | - |
