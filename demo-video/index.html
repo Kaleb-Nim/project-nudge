@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    @font-face {
+      font-family: "Alfa Slab One";
+      src: url("assets/fonts/alfa-slab-one.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+    }
+    body {
+      margin: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #0a0a0a;
+      font-family: "JetBrains Mono", monospace;
+      color: #e8e4da;
+    }
+    .scene {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #0a0a0a;
+    }
+    #scene1 { z-index: 1; }
+    #scene2 { z-index: 2; opacity: 0; }
+    #scene3 { z-index: 3; opacity: 0; }
+    #scene4 { z-index: 4; opacity: 0; }
+    #scene5 { z-index: 5; opacity: 0; }
+
+    .glitch-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1920px;
+      height: 1080px;
+      opacity: 0;
+      z-index: 40;
+      pointer-events: none;
+    }
+    #glitch-r { background: rgba(255, 0, 60, 0.35); }
+    #glitch-g { background: rgba(57, 255, 20, 0.35); }
+    #glitch-b { background: rgba(0, 90, 255, 0.35); }
+
+    .slab { font-family: "Alfa Slab One", serif; font-weight: 400; }
+
+    /* ---------- Scene 1: hook ---------- */
+    #s1-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      padding: 120px 200px;
+      gap: 36px;
+      box-sizing: border-box;
+      text-align: center;
+    }
+    #s1-moon {
+      position: absolute;
+      top: 90px;
+      right: 220px;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 40%, rgba(232,228,218,0.28), rgba(232,228,218,0.05) 60%, rgba(232,228,218,0) 72%);
+    }
+    #s1-title {
+      font-size: 108px;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      max-width: 1400px;
+      color: #e8e4da;
+    }
+    #s1-sub {
+      font-size: 34px;
+      color: #9a958a;
+      letter-spacing: 0.01em;
+    }
+
+    /* ---------- Scene 2: graveyard ---------- */
+    #s2-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      padding: 90px 100px;
+      gap: 52px;
+      box-sizing: border-box;
+    }
+    #s2-heading {
+      font-size: 68px;
+      color: #e8e4da;
+      letter-spacing: -0.03em;
+      text-align: center;
+    }
+    #s2-yard {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 26px;
+    }
+    .tombstone {
+      width: 316px;
+      background: #1b1b1d;
+      border: 2px solid #3a3a3a;
+      border-radius: 150px 150px 8px 8px;
+      padding: 54px 28px 30px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+    }
+    .tomb-rip { font-family: "Alfa Slab One", serif; font-size: 30px; color: #9a958a; letter-spacing: 0.08em; }
+    .tomb-name { font-size: 25px; color: #e8e4da; font-weight: 700; overflow-wrap: anywhere; }
+    .tomb-epitaph { font-size: 16px; line-height: 1.45; color: #9a958a; min-height: 68px; }
+    .tomb-days { font-size: 44px; color: #e8e4da; font-variant-numeric: tabular-nums; }
+    .tomb-days-label { font-size: 16px; color: #9a958a; letter-spacing: 0.12em; }
+    #s2-caption {
+      font-size: 30px;
+      color: #9a958a;
+      text-align: center;
+    }
+    #s2-caption em { color: #e8e4da; font-style: normal; }
+    .fog {
+      position: absolute;
+      bottom: -180px;
+      width: 1400px;
+      height: 460px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(58,58,58,0.32), rgba(58,58,58,0) 70%);
+      filter: blur(30px);
+      pointer-events: none;
+    }
+    #s2-fog-a { left: -300px; }
+    #s2-fog-b { right: -350px; bottom: -220px; }
+
+    /* ---------- Scene 3: the nudge ---------- */
+    #s3-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      padding: 90px 160px;
+      gap: 44px;
+      box-sizing: border-box;
+    }
+    #s3-heading { font-size: 62px; color: #e8e4da; letter-spacing: -0.03em; text-align: center; }
+    #s3-heading span { color: #39FF14; }
+    #s3-card {
+      width: 1060px;
+      background: #1b1b1d;
+      border: 2px solid #39FF14;
+      border-radius: 20px;
+      padding: 44px 54px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      box-shadow: 0 0 40px rgba(57,255,20,0.18);
+    }
+    #s3-card-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 21px;
+      letter-spacing: 0.14em;
+      color: #39FF14;
+      border-bottom: 1px solid #3a3a3a;
+      padding-bottom: 18px;
+    }
+    #s3-dot { width: 14px; height: 14px; border-radius: 50%; background-color: #39FF14; }
+    .s3-line { font-size: 29px; line-height: 1.5; color: #e8e4da; }
+    .s3-line .dim { color: #9a958a; }
+    #s3-next {
+      font-size: 29px;
+      line-height: 1.5;
+      color: #39FF14;
+      background: rgba(57,255,20,0.08);
+      border-left: 4px solid #39FF14;
+      padding: 14px 22px;
+      border-radius: 0 10px 10px 0;
+    }
+    #s3-footnote { font-size: 24px; color: #9a958a; text-align: center; }
+
+    /* ---------- Scene 4: resurrection ---------- */
+    #s4-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      padding: 90px 160px;
+      gap: 50px;
+      box-sizing: border-box;
+    }
+    #s4-heading { font-size: 66px; color: #e8e4da; letter-spacing: -0.03em; text-align: center; }
+    #s4-flip-wrap { perspective: 1600px; }
+    #s4-flip {
+      position: relative;
+      width: 620px;
+      height: 460px;
+      transform-style: preserve-3d;
+    }
+    .flip-face {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      text-align: center;
+    }
+    #s4-front {
+      background: #1b1b1d;
+      border: 2px solid #3a3a3a;
+      border-radius: 220px 220px 12px 12px;
+      padding: 50px 40px;
+    }
+    #s4-back {
+      background: #101410;
+      border: 2px solid #39FF14;
+      border-radius: 20px;
+      padding: 50px 40px;
+      transform: rotateY(180deg);
+      box-shadow: 0 0 60px rgba(57,255,20,0.22);
+    }
+    #s4-back .live-name { font-size: 42px; color: #e8e4da; font-weight: 700; }
+    #s4-back .live-status { font-size: 27px; color: #39FF14; }
+    #s4-bars { display: flex; align-items: flex-end; gap: 10px; height: 110px; margin-top: 8px; }
+    .bar { width: 30px; background-color: #39FF14; border-radius: 4px 4px 0 0; }
+    #s4-caption { font-size: 30px; color: #9a958a; text-align: center; }
+    #s4-caption em { color: #39FF14; font-style: normal; }
+
+    /* ---------- Scene 5: end card ---------- */
+    #s5-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      padding: 120px 200px;
+      gap: 34px;
+      box-sizing: border-box;
+      text-align: center;
+    }
+    #s5-title { font-size: 128px; letter-spacing: -0.02em; color: #e8e4da; }
+    #s5-title span { color: #39FF14; }
+    #s5-tagline { font-size: 38px; color: #e8e4da; max-width: 1300px; line-height: 1.4; }
+    #s5-stack { font-size: 25px; color: #9a958a; letter-spacing: 0.06em; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="main" data-width="1920" data-height="1080" data-start="0" data-duration="45">
+
+    <!-- Scene 1: hook -->
+    <div id="scene1" class="scene">
+      <div id="s1-moon"></div>
+      <div id="s1-content">
+        <div id="s1-title" class="slab">Every developer<br />has a graveyard.</div>
+        <div id="s1-sub">47 repos. 5 finished. You know how this goes.</div>
+      </div>
+    </div>
+
+    <!-- Scene 2: graveyard -->
+    <div id="scene2" class="scene">
+      <div id="s2-fog-a" class="fog"></div>
+      <div id="s2-fog-b" class="fog"></div>
+      <div id="s2-content">
+        <div id="s2-heading" class="slab">Here lie my side projects.</div>
+        <div id="s2-yard">
+          <div class="tombstone" id="tomb-1">
+            <div class="tomb-rip">R.I.P.</div>
+            <div class="tomb-name">pistoBot</div>
+            <div class="tomb-epitaph">"Create an AI that chats like you." It never spoke again.</div>
+            <div class="tomb-days" data-days="1613">0</div>
+            <div class="tomb-days-label">DAYS DEAD</div>
+          </div>
+          <div class="tombstone" id="tomb-2">
+            <div class="tomb-rip">R.I.P.</div>
+            <div class="tomb-name">Machine-Learning-Journey</div>
+            <div class="tomb-epitaph">A repo to track my progress. The journey ended here.</div>
+            <div class="tomb-days" data-days="1356">0</div>
+            <div class="tomb-days-label">DAYS DEAD</div>
+          </div>
+          <div class="tombstone" id="tomb-3">
+            <div class="tomb-rip">R.I.P.</div>
+            <div class="tomb-name">GPT-is-you</div>
+            <div class="tomb-epitaph">A language model of me. Abandoned, like my hobbies.</div>
+            <div class="tomb-days" data-days="1152">0</div>
+            <div class="tomb-days-label">DAYS DEAD</div>
+          </div>
+          <div class="tombstone" id="tomb-4">
+            <div class="tomb-rip">R.I.P.</div>
+            <div class="tomb-name">snake-typescript</div>
+            <div class="tomb-epitaph">"SnakeGame + LLM = Fun." The fun lasted two days.</div>
+            <div class="tomb-days" data-days="1154">0</div>
+            <div class="tomb-days-label">DAYS DEAD</div>
+          </div>
+          <div class="tombstone" id="tomb-5">
+            <div class="tomb-rip">R.I.P.</div>
+            <div class="tomb-name">lifehack2023</div>
+            <div class="tomb-epitaph">Description: "streamlit". That's it. That's the repo.</div>
+            <div class="tomb-days" data-days="1141">0</div>
+            <div class="tomb-days-label">DAYS DEAD</div>
+          </div>
+        </div>
+        <div id="s2-caption">Cause of death: <em>"I'll finish it this weekend."</em></div>
+      </div>
+    </div>
+
+    <!-- Scene 3: the nudge -->
+    <div id="scene3" class="scene">
+      <div id="s3-content">
+        <div id="s3-heading" class="slab">Then your phone <span>buzzes.</span></div>
+        <div id="s3-card">
+          <div id="s3-card-header"><div id="s3-dot"></div>PROJECT NUDGE &middot; VIA TELEGRAM</div>
+          <div class="s3-line" id="s3-line-1">&#9760;&#65039; <strong>GPT-is-you</strong> has been silent for <strong>1,152 days</strong>.</div>
+          <div class="s3-line" id="s3-line-2"><span class="dim">Where you left off:</span> the WhatsApp chat parser was almost wired up.</div>
+          <div id="s3-next">&rarr; Next step: run the parser on one chat export. ~20 minutes. Ship it.</div>
+        </div>
+        <div id="s3-footnote">Context-rich. Once a day, max. Never during quiet hours.</div>
+      </div>
+    </div>
+
+    <!-- Scene 4: resurrection -->
+    <div id="scene4" class="scene">
+      <div id="s4-content">
+        <div id="s4-heading" class="slab">And the dead rise.</div>
+        <div id="s4-flip-wrap">
+          <div id="s4-flip">
+            <div id="s4-front" class="flip-face">
+              <div class="tomb-rip">R.I.P.</div>
+              <div class="tomb-name" style="font-size: 38px;">GPT-is-you</div>
+              <div class="tomb-days" style="font-size: 56px;">1,152</div>
+              <div class="tomb-days-label">DAYS DEAD</div>
+            </div>
+            <div id="s4-back" class="flip-face">
+              <div class="live-name">GPT-is-you</div>
+              <div class="live-status">&#9679; pushed 2 minutes ago</div>
+              <div id="s4-bars">
+                <div class="bar" style="height: 14px;"></div>
+                <div class="bar" style="height: 10px;"></div>
+                <div class="bar" style="height: 26px;"></div>
+                <div class="bar" style="height: 44px;"></div>
+                <div class="bar" style="height: 68px;"></div>
+                <div class="bar" style="height: 96px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="s4-caption">One nudge. One commit. <em>Momentum.</em></div>
+      </div>
+    </div>
+
+    <!-- Scene 5: end card -->
+    <div id="scene5" class="scene">
+      <div id="s5-content">
+        <div id="s5-title" class="slab">PROJECT NUDGE<span>.</span></div>
+        <div id="s5-tagline">The accountability agent that haunts your repos. Nicely.</div>
+        <div id="s5-stack">HERMES CRON &middot; GITHUB API &middot; TELEGRAM &middot; RUNS WHILE YOUR MAC SLEEPS</div>
+      </div>
+    </div>
+
+    <!-- Glitch overlays (transition into scene 3) -->
+    <div id="glitch-r" class="glitch-overlay"></div>
+    <div id="glitch-g" class="glitch-overlay"></div>
+    <div id="glitch-b" class="glitch-overlay"></div>
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    var tl = gsap.timeline({ paused: true });
+
+    /* ================= Scene 1 (0 - 7s) ================= */
+    tl.from("#s1-moon", { opacity: 0, scale: 0.7, duration: 1.4, ease: "sine.out" }, 0.2);
+    tl.from("#s1-title", { y: 70, opacity: 0, duration: 1.0, ease: "power3.out" }, 0.4);
+    tl.from("#s1-sub", { opacity: 0, duration: 0.8, ease: "power1.inOut" }, 1.7);
+
+    /* --- T1: blur crossfade S1 -> S2 at 6.5 --- */
+    tl.to("#scene1", { filter: "blur(12px)", scale: 1.03, opacity: 0, duration: 0.6, ease: "power2.inOut" }, 6.5);
+    tl.fromTo("#scene2",
+      { filter: "blur(12px)", scale: 0.97, opacity: 0 },
+      { filter: "blur(0px)", scale: 1, opacity: 1, duration: 0.6, ease: "power2.inOut" }, 6.6);
+
+    /* ================= Scene 2 (7 - 19s) ================= */
+    tl.from("#s2-heading", { y: -40, opacity: 0, duration: 0.7, ease: "power3.out" }, 7.3);
+    tl.from(".tombstone", {
+      y: 160, opacity: 0, duration: 0.9, ease: "power2.out",
+      stagger: 0.18
+    }, 7.7);
+    // Days-dead counters count up (deterministic, timeline-driven)
+    var tombDays = [
+      { sel: "#tomb-1 .tomb-days", n: 1613 },
+      { sel: "#tomb-2 .tomb-days", n: 1356 },
+      { sel: "#tomb-3 .tomb-days", n: 1152 },
+      { sel: "#tomb-4 .tomb-days", n: 1154 },
+      { sel: "#tomb-5 .tomb-days", n: 1141 }
+    ];
+    tombDays.forEach(function (t, i) {
+      var proxy = { v: 0 };
+      tl.to(proxy, {
+        v: t.n, duration: 1.4, ease: "power1.out",
+        onUpdate: function () {
+          var el = document.querySelector(t.sel);
+          if (el) el.textContent = Math.round(proxy.v).toLocaleString("en-US");
+        }
+      }, 8.6 + i * 0.18);
+    });
+    tl.from("#s2-caption", { opacity: 0, y: 24, duration: 0.7, ease: "power2.out" }, 11.6);
+    // Ambient fog drift (finite repeats: scene ~12s, 6s cycle -> repeat 1, yoyo)
+    tl.to("#s2-fog-a", { x: 220, duration: 6, ease: "sine.inOut", repeat: 1, yoyo: true }, 7.0);
+    tl.to("#s2-fog-b", { x: -260, duration: 6, ease: "sine.inOut", repeat: 1, yoyo: true }, 7.0);
+
+    /* --- T2: glitch S2 -> S3 at 18.8 --- */
+    tl.set("#glitch-r", { opacity: 1, x: 40, y: -8 }, 18.8);
+    tl.set("#glitch-g", { opacity: 1, x: -30, y: 12 }, 18.8);
+    tl.set("#glitch-b", { opacity: 1, x: 15, y: -20 }, 18.8);
+    tl.set("#scene2", { x: -15 }, 18.8);
+    tl.set("#glitch-r", { x: -55, y: 14 }, 18.83);
+    tl.set("#glitch-g", { x: 48, y: -18 }, 18.83);
+    tl.set("#glitch-b", { x: -22, y: 30 }, 18.83);
+    tl.set("#scene2", { x: 18 }, 18.83);
+    tl.set("#glitch-r", { x: 60, y: -25 }, 18.86);
+    tl.set("#glitch-g", { x: -42, y: 20 }, 18.86);
+    tl.set("#glitch-b", { x: 35, y: -12 }, 18.86);
+    tl.set("#scene2", { x: -10 }, 18.86);
+    tl.set("#glitch-r", { x: -35, y: 8 }, 18.89);
+    tl.set("#glitch-g", { x: 30, y: -24 }, 18.89);
+    tl.set("#glitch-b", { x: -48, y: 16 }, 18.89);
+    tl.set("#scene2", { x: 12, opacity: 0 }, 18.92);
+    tl.set("#scene3", { opacity: 1 }, 18.92);
+    tl.set("#glitch-r", { x: 28, y: -14 }, 18.95);
+    tl.set("#glitch-g", { x: -20, y: 10 }, 18.95);
+    tl.set("#glitch-b", { x: 14, y: -8 }, 18.95);
+    tl.set("#glitch-r", { opacity: 0, x: 0, y: 0 }, 19.0);
+    tl.set("#glitch-g", { opacity: 0, x: 0, y: 0 }, 19.0);
+    tl.set("#glitch-b", { opacity: 0, x: 0, y: 0 }, 19.0);
+    tl.set("#scene2", { x: 0 }, 19.0);
+    tl.set("#scene1", { visibility: "hidden" }, 7.3);
+    tl.set("#scene2", { visibility: "hidden" }, 19.05);
+
+    /* ================= Scene 3 (19 - 30s) ================= */
+    tl.from("#s3-heading", { scale: 1.25, opacity: 0, duration: 0.5, ease: "power4.out" }, 19.1);
+    tl.from("#s3-card", { y: 120, opacity: 0, duration: 0.7, ease: "back.out(1.4)" }, 19.6);
+    tl.from("#s3-card-header", { opacity: 0, duration: 0.4, ease: "power1.inOut" }, 20.2);
+    tl.from("#s3-line-1", { x: -30, opacity: 0, duration: 0.5, ease: "power2.out" }, 20.6);
+    tl.from("#s3-line-2", { x: -30, opacity: 0, duration: 0.5, ease: "power2.out" }, 21.6);
+    tl.from("#s3-next", { x: -40, opacity: 0, duration: 0.6, ease: "power3.out" }, 22.8);
+    tl.from("#s3-footnote", { opacity: 0, y: 20, duration: 0.6, ease: "sine.out" }, 24.2);
+    // Green glow pulse on the card: 1.2s cycle over ~9s -> repeat 7, yoyo
+    tl.to("#s3-card", {
+      boxShadow: "0 0 70px rgba(57,255,20,0.38)",
+      duration: 0.6, ease: "sine.inOut", repeat: 7, yoyo: true
+    }, 20.4);
+
+    /* --- T3: blur crossfade S3 -> S4 at 29.4 --- */
+    tl.to("#scene3", { filter: "blur(12px)", scale: 1.03, opacity: 0, duration: 0.6, ease: "power2.inOut" }, 29.4);
+    tl.fromTo("#scene4",
+      { filter: "blur(12px)", scale: 0.97, opacity: 0 },
+      { filter: "blur(0px)", scale: 1, opacity: 1, duration: 0.6, ease: "power2.inOut" }, 29.5);
+
+    tl.set("#scene3", { visibility: "hidden" }, 30.2);
+
+    /* ================= Scene 4 (30 - 37s) ================= */
+    tl.from("#s4-heading", { y: -40, opacity: 0, duration: 0.7, ease: "power3.out" }, 30.2);
+    tl.from("#s4-flip-wrap", { y: 100, opacity: 0, duration: 0.8, ease: "power2.out" }, 30.5);
+    // The flip: tombstone -> living repo card
+    tl.to("#s4-flip", { rotationY: 180, duration: 1.1, ease: "power3.inOut" }, 31.8);
+    tl.from(".bar", { scaleY: 0, transformOrigin: "bottom", duration: 0.5, ease: "power2.out", stagger: 0.1 }, 32.9);
+    tl.from("#s4-caption", { opacity: 0, y: 24, duration: 0.7, ease: "sine.out" }, 33.9);
+
+    /* --- T4: color dip to black S4 -> S5 at 36.5 --- */
+    tl.to("#scene4", { opacity: 0, duration: 0.25, ease: "power2.in" }, 36.5);
+    tl.fromTo("#scene5", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 36.85);
+
+    tl.set("#scene4", { visibility: "hidden" }, 36.9);
+
+    /* ================= Scene 5 (37 - 45s) ================= */
+    tl.from("#s5-title", { scale: 0.88, opacity: 0, duration: 0.9, ease: "power3.out" }, 37.2);
+    tl.from("#s5-tagline", { y: 40, opacity: 0, duration: 0.7, ease: "power2.out" }, 37.9);
+    tl.from("#s5-stack", { opacity: 0, duration: 0.7, ease: "sine.out" }, 38.8);
+    // Final scene exception: fade to black at the end
+    tl.to("#s5-content", { opacity: 0, duration: 1.2, ease: "power1.inOut" }, 43.4);
+    tl.set("#scene5", { visibility: "hidden" }, 44.8);
+
+    window.__timelines["main"] = tl;
+  </script>
+</body>
+</html>
