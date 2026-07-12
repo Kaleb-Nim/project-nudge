@@ -126,12 +126,33 @@
     .tomb-epitaph { font-size: 16px; line-height: 1.45; color: #9a958a; min-height: 68px; }
     .tomb-days { font-size: 44px; color: #e8e4da; font-variant-numeric: tabular-nums; }
     .tomb-days-label { font-size: 16px; color: #9a958a; letter-spacing: 0.12em; }
+    .tomb-commit {
+      font-size: 16px;
+      line-height: 1.4;
+      color: #9a958a;
+      border-top: 1px solid #2b2b2e;
+      padding-top: 12px;
+      width: 100%;
+    }
+    .tomb-commit .msg { color: #e8e4da; }
+    .tomb-graph { display: flex; gap: 5px; margin-top: 2px; }
+    .cell { width: 16px; height: 16px; border-radius: 3px; background-color: #1f2428; border: 1px solid #2b2b2e; }
+    .cell.g1 { background-color: #0e4429; border-color: #0e4429; }
+    .cell.g2 { background-color: #006d32; border-color: #006d32; }
+    .cell.g3 { background-color: #26a641; border-color: #26a641; }
+    #s2-content { gap: 30px; padding: 56px 100px; }
     #s2-caption {
       font-size: 30px;
       color: #9a958a;
       text-align: center;
     }
     #s2-caption em { color: #e8e4da; font-style: normal; }
+    #s2-caption-2 {
+      font-size: 27px;
+      color: #e8e4da;
+      text-align: center;
+    }
+    .tomb-epitaph { min-height: 46px; }
     .fog {
       position: absolute;
       bottom: -180px;
@@ -370,39 +391,55 @@
             <div data-hf-id="hf-8ymd" class="tomb-rip">R.I.P.</div>
             <div data-hf-id="hf-2p8c" class="tomb-name">pistoBot</div>
             <div data-hf-id="hf-yz7w" class="tomb-epitaph">"Create an AI that chats like you." It never spoke again.</div>
-            <div data-hf-id="hf-ocdm" class="tomb-days" data-days="1613">0</div>
-            <div data-hf-id="hf-ztiu" class="tomb-days-label">DAYS DEAD</div>
+            <div data-hf-id="hf-ocdm" class="tomb-days" data-days="183">0</div>
+            <div data-hf-id="hf-ztiu" class="tomb-days-label">DAYS UNTOUCHED</div>
+            <div data-hf-id="hf-vall" class="tomb-commit">last commit: <span data-hf-id="hf-w7ks" class="msg">"wip: fix tokenizer"</span>
+              <div data-hf-id="hf-4ghx" class="tomb-graph"><span data-hf-id="hf-fp7t" class="cell g3"></span><span data-hf-id="hf-exk0" class="cell g2"></span><span data-hf-id="hf-pt1n" class="cell g1"></span><span data-hf-id="hf-79q9" class="cell"></span><span data-hf-id="hf-ctg5" class="cell"></span><span data-hf-id="hf-e0d8" class="cell"></span><span data-hf-id="hf-dm27" class="cell"></span><span data-hf-id="hf-esza" class="cell"></span><span data-hf-id="hf-eeo9" class="cell"></span><span data-hf-id="hf-fllc" class="cell"></span></div>
+            </div>
           </div>
           <div data-hf-id="hf-605c" class="tombstone" id="tomb-2">
             <div data-hf-id="hf-1qjd" class="tomb-rip">R.I.P.</div>
             <div data-hf-id="hf-4h9h" class="tomb-name">Machine-Learning-Journey</div>
             <div data-hf-id="hf-ngft" class="tomb-epitaph">A repo to track my progress. The journey ended here.</div>
-            <div data-hf-id="hf-si4y" class="tomb-days" data-days="1356">0</div>
-            <div data-hf-id="hf-asgq" class="tomb-days-label">DAYS DEAD</div>
+            <div data-hf-id="hf-si4y" class="tomb-days" data-days="97">0</div>
+            <div data-hf-id="hf-asgq" class="tomb-days-label">DAYS UNTOUCHED</div>
+            <div data-hf-id="hf-5pwd" class="tomb-commit">last commit: <span data-hf-id="hf-2brs" class="msg">"week 3 notes"</span>
+              <div data-hf-id="hf-xd5l" class="tomb-graph"><span data-hf-id="hf-94rc" class="cell g2"></span><span data-hf-id="hf-y3x9" class="cell g3"></span><span data-hf-id="hf-wwx7" class="cell g1"></span><span data-hf-id="hf-wim6" class="cell g1"></span><span data-hf-id="hf-f7ab" class="cell"></span><span data-hf-id="hf-a1ay" class="cell"></span><span data-hf-id="hf-9mzx" class="cell"></span><span data-hf-id="hf-f8zj" class="cell"></span><span data-hf-id="hf-fnak" class="cell"></span><span data-hf-id="hf-egdh" class="cell"></span></div>
+            </div>
           </div>
           <div data-hf-id="hf-6rt5" class="tombstone" id="tomb-3">
             <div data-hf-id="hf-2xgg" class="tomb-rip">R.I.P.</div>
             <div data-hf-id="hf-qfhk" class="tomb-name">GPT-is-you</div>
             <div data-hf-id="hf-2nis" class="tomb-epitaph">A language model of me. Abandoned, like my hobbies.</div>
-            <div data-hf-id="hf-t9zo" class="tomb-days" data-days="1152">0</div>
-            <div data-hf-id="hf-b6rr" class="tomb-days-label">DAYS DEAD</div>
+            <div data-hf-id="hf-t9zo" class="tomb-days" data-days="34">0</div>
+            <div data-hf-id="hf-b6rr" class="tomb-days-label">DAYS UNTOUCHED</div>
+            <div data-hf-id="hf-6wtg" class="tomb-commit">last commit: <span data-hf-id="hf-rk62" class="msg">"almost working lol"</span>
+              <div data-hf-id="hf-yk2o" class="tomb-graph"><span data-hf-id="hf-w4b5" class="cell g1"></span><span data-hf-id="hf-zauc" class="cell g3"></span><span data-hf-id="hf-ywjb" class="cell g3"></span><span data-hf-id="hf-7xu9" class="cell g2"></span><span data-hf-id="hf-vq04" class="cell g1"></span><span data-hf-id="hf-euoi" class="cell"></span><span data-hf-id="hf-gu7n" class="cell"></span><span data-hf-id="hf-h8io" class="cell"></span><span data-hf-id="hf-g1ll" class="cell"></span><span data-hf-id="hf-gfwm" class="cell"></span></div>
+            </div>
           </div>
           <div data-hf-id="hf-y3xa" class="tombstone" id="tomb-4">
             <div data-hf-id="hf-2j5f" class="tomb-rip">R.I.P.</div>
             <div data-hf-id="hf-2foa" class="tomb-name">snake-typescript</div>
             <div data-hf-id="hf-b962" class="tomb-epitaph">"SnakeGame + LLM = Fun." The fun lasted two days.</div>
-            <div data-hf-id="hf-iely" class="tomb-days" data-days="1154">0</div>
-            <div data-hf-id="hf-bl2s" class="tomb-days-label">DAYS DEAD</div>
+            <div data-hf-id="hf-iely" class="tomb-days" data-days="12">0</div>
+            <div data-hf-id="hf-bl2s" class="tomb-days-label">DAYS UNTOUCHED</div>
+            <div data-hf-id="hf-6iif" class="tomb-commit">last commit: <span data-hf-id="hf-bwdv" class="msg">"add llm hook (broken)"</span>
+              <div data-hf-id="hf-y5rn" class="tomb-graph"><span data-hf-id="hf-8c5a" class="cell g2"></span><span data-hf-id="hf-vbp3" class="cell g1"></span><span data-hf-id="hf-03ge" class="cell g3"></span><span data-hf-id="hf-zp5d" class="cell g3"></span><span data-hf-id="hf-7587" class="cell g2"></span><span data-hf-id="hf-uxe2" class="cell g1"></span><span data-hf-id="hf-uj31" class="cell g1"></span><span data-hf-id="hf-c2jb" class="cell"></span><span data-hf-id="hf-cguc" class="cell"></span><span data-hf-id="hf-j5dw" class="cell"></span></div>
+            </div>
           </div>
           <div data-hf-id="hf-221b" class="tombstone" id="tomb-5">
             <div data-hf-id="hf-0jma" class="tomb-rip">R.I.P.</div>
             <div data-hf-id="hf-fye8" class="tomb-name">lifehack2023</div>
             <div data-hf-id="hf-5a1z" class="tomb-epitaph">Description: "streamlit". That's it. That's the repo.</div>
-            <div data-hf-id="hf-e1fc" class="tomb-days" data-days="1141">0</div>
-            <div data-hf-id="hf-bzdt" class="tomb-days-label">DAYS DEAD</div>
+            <div data-hf-id="hf-e1fc" class="tomb-days" data-days="4">0</div>
+            <div data-hf-id="hf-bzdt" class="tomb-days-label">DAYS UNTOUCHED</div>
+            <div data-hf-id="hf-7pfi" class="tomb-commit">last commit: <span data-hf-id="hf-ow6r" class="msg">"final version FINAL v2"</span>
+              <div data-hf-id="hf-w68i" class="tomb-graph"><span data-hf-id="hf-0hog" class="cell g1"></span><span data-hf-id="hf-7jj8" class="cell g2"></span><span data-hf-id="hf-03df" class="cell g1"></span><span data-hf-id="hf-0w2g" class="cell g3"></span><span data-hf-id="hf-6cm5" class="cell g2"></span><span data-hf-id="hf-0hrf" class="cell g3"></span><span data-hf-id="hf-6qx6" class="cell g2"></span><span data-hf-id="hf-1ooi" class="cell g3"></span><span data-hf-id="hf-xam9" class="cell g1"></span><span data-hf-id="hf-ir2v" class="cell"></span></div>
+            </div>
           </div>
         </div>
-        <div data-hf-id="hf-cro9" id="s2-caption">Cause of death: <em data-hf-id="hf-5zcs">"I'll finish it this weekend."</em></div>
+        <div data-hf-id="hf-cro9" id="s2-caption">Cause of death: <em data-hf-id="hf-5zcs">"ooh, a new framework just dropped."</em></div>
+        <div data-hf-id="hf-ykzb" id="s2-caption-2">The ADHD loop: new tech arrives → new repo → the old one never gets finished.</div>
       </div>
     </div>
 
@@ -429,7 +466,7 @@
             <div data-hf-id="hf-v3du" id="s3-chat">
               <div data-hf-id="hf-8c2h" id="s3-date-pill">Today</div>
               <div data-hf-id="hf-dhwq" id="s3-bubble">
-                <div data-hf-id="hf-v9g8" class="s3-msg" id="s3-line-1">☠️ <strong data-hf-id="hf-a9zc">GPT-is-you</strong> has been silent for <strong data-hf-id="hf-lwtk">1,152 days</strong>.</div>
+                <div data-hf-id="hf-v9g8" class="s3-msg" id="s3-line-1">☠️ <strong data-hf-id="hf-a9zc">GPT-is-you</strong> has been silent for <strong data-hf-id="hf-lwtk">34 days</strong>.</div>
                 <div data-hf-id="hf-zap1" class="s3-msg" id="s3-line-2"><span data-hf-id="hf-547t" class="dim">Where you left off:</span> the WhatsApp chat parser was almost wired up.</div>
                 <div data-hf-id="hf-pjpo" id="s3-msg-next">→ Next step: run the parser on one chat export. ~20 minutes. Ship it.</div>
                 <div data-hf-id="hf-1fv1" id="s3-msg-meta">09:12</div>
@@ -449,8 +486,8 @@
             <div data-hf-id="hf-v07g" id="s4-front" class="flip-face">
               <div data-hf-id="hf-05b9" class="tomb-rip">R.I.P.</div>
               <div data-hf-id="hf-ui7b" class="tomb-name" style="font-size: 38px;">GPT-is-you</div>
-              <div data-hf-id="hf-6zck" class="tomb-days" style="font-size: 56px;">1,152</div>
-              <div data-hf-id="hf-cdou" class="tomb-days-label">DAYS DEAD</div>
+              <div data-hf-id="hf-6zck" class="tomb-days" style="font-size: 56px;">34</div>
+              <div data-hf-id="hf-cdou" class="tomb-days-label">DAYS UNTOUCHED</div>
             </div>
             <div data-hf-id="hf-po62" id="s4-back" class="flip-face">
               <div data-hf-id="hf-gzm8" class="live-name">GPT-is-you</div>
@@ -508,11 +545,11 @@
     }, 7.7);
     // Days-dead counters count up (deterministic, timeline-driven)
     var tombDays = [
-      { sel: "#tomb-1 .tomb-days", n: 1613 },
-      { sel: "#tomb-2 .tomb-days", n: 1356 },
-      { sel: "#tomb-3 .tomb-days", n: 1152 },
-      { sel: "#tomb-4 .tomb-days", n: 1154 },
-      { sel: "#tomb-5 .tomb-days", n: 1141 }
+      { sel: "#tomb-1 .tomb-days", n: 183 },
+      { sel: "#tomb-2 .tomb-days", n: 97 },
+      { sel: "#tomb-3 .tomb-days", n: 34 },
+      { sel: "#tomb-4 .tomb-days", n: 12 },
+      { sel: "#tomb-5 .tomb-days", n: 4 }
     ];
     tombDays.forEach(function (t, i) {
       var proxy = { v: 0 };
@@ -525,6 +562,7 @@
       }, 8.6 + i * 0.18);
     });
     tl.from("#s2-caption", { opacity: 0, y: 24, duration: 0.7, ease: "power2.out" }, 11.6);
+    tl.from("#s2-caption-2", { opacity: 0, y: 24, duration: 0.7, ease: "power3.out" }, 13.2);
     // Ambient fog drift (finite repeats: scene ~12s, 6s cycle -> repeat 1, yoyo)
     tl.to("#s2-fog-a", { x: 220, duration: 6, ease: "sine.inOut", repeat: 1, yoyo: true }, 7.0);
     tl.to("#s2-fog-b", { x: -260, duration: 6, ease: "sine.inOut", repeat: 1, yoyo: true }, 7.0);
