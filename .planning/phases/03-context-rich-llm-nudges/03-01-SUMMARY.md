@@ -124,3 +124,10 @@ None - no external service configuration required. `scripts/nudge/SKILL.md` is a
 ---
 *Phase: 03-context-rich-llm-nudges*
 *Completed: 2026-07-12*
+
+## Self-Check: PASSED
+
+- FOUND: scripts/nudge/SKILL.md
+- FOUND: .planning/phases/03-context-rich-llm-nudges/03-01-SUMMARY.md
+- FOUND: 9e5bcdf (Task 1 commit)
+- FOUND: ff57300 (SUMMARY docs commit)
