@@ -30,18 +30,8 @@ if [[ ! -f "$CONFIG" ]]; then
   exit 1
 fi
 
-JOB_ID="${1:-}"
-if [[ -z "$JOB_ID" ]]; then
-  # Look the job id up by name from `hermes cron list`. The id is the first
-  # whitespace-delimited token on the line naming the job.
-  JOB_ID="$(hermes cron list 2>/dev/null | awk '/project-nudge/ {print $1; exit}')"
-fi
-if [[ -z "$JOB_ID" ]]; then
-  echo "ERROR: could not find a 'project-nudge' cron job in 'hermes cron list'." >&2
-  echo "Register it first (see docs/RUNBOOK.md), or pass the job id explicitly:" >&2
-  echo "  bash scripts/demo-nudge.sh <job_id>" >&2
-  exit 1
-fi
+# `hermes cron run` accepts a job id or name; default to the job name.
+JOB_ID="${1:-project-nudge}"
 
 cp "$CONFIG" "$BACKUP"
 restore() {
@@ -66,7 +56,12 @@ with open(path, "w") as f:
 PY
 echo "[demo] thresholds set to 0h — every tracked repo is now 'stale'."
 
-echo "[demo] firing cron job $JOB_ID through the real Hermes delivery path..."
-hermes cron run "$JOB_ID"
+echo "[demo] firing cron job '$JOB_ID' through the real Hermes delivery path..."
+RUN_OUT="$(hermes cron run "$JOB_ID" 2>&1)" || { echo "$RUN_OUT" >&2; exit 1; }
+echo "$RUN_OUT"
+if grep -qi "failed" <<<"$RUN_OUT"; then
+  echo "ERROR: hermes reported a failure — see output above." >&2
+  exit 1
+fi
 
 echo "[demo] done — check Telegram. (Config restore happens automatically.)"
