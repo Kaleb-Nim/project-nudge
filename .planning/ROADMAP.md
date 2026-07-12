@@ -66,8 +66,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 03-01: `SKILL.md` prompt template — content (commit + hours + next step), tone guardrails, length/format for Telegram
-- [ ] 03-02: Hand-written fallback nudge for LLM failure/too-generic output; manual "would I want to read this" review pass
+- [ ] 03-01-PLAN.md — `scripts/nudge/SKILL.md` composition skill: grounded next step + tone guardrails + Telegram format, consuming the check.py candidate JSON contract (NUDG-02, NUDG-03)
+- [ ] 03-02-PLAN.md — deterministic never-empty fallback (`nudge_fallback.py`: compose_fallback_nudge + is_too_generic) with pytest, for missing/too-generic LLM output (NUDG-02, NUDG-03)
 
 ### Phase 4: Ops Hardening & ECS Deploy
 **Goal**: The full pipeline runs reliably on the always-on Alibaba ECS box under systemd and loudly surfaces its own failures — heartbeat, failure-delivery, and memory guards guarantee it never silently dies.
