@@ -520,14 +520,19 @@
     <div data-hf-id="hf-9uzo" id="glitch-r" class="glitch-overlay"></div>
     <div data-hf-id="hf-4dg9" id="glitch-g" class="glitch-overlay"></div>
     <div data-hf-id="hf-qzsk" id="glitch-b" class="glitch-overlay"></div>
+
+    <!-- Voiceover (ElevenLabs) -->
+    <audio data-hf-id="hf-3cr5" id="vo-1" data-start="0.8" data-duration="4.8" data-track-index="2" src="voiceover/vo-1.mp3" data-volume="1"></audio>
+    <audio data-hf-id="hf-mu72" id="vo-2" data-start="7.6" data-duration="10" data-track-index="2" src="voiceover/vo-2.mp3" data-volume="1"></audio>
+    <audio data-hf-id="hf-5rp7" id="vo-3" data-start="19.4" data-duration="10" data-track-index="2" src="voiceover/vo-3.mp3" data-volume="1"></audio>
+    <audio data-hf-id="hf-zv4a" id="vo-4" data-start="30.4" data-duration="2.9" data-track-index="2" src="voiceover/vo-4.mp3" data-volume="1"></audio>
+    <audio data-hf-id="hf-e0ov" id="vo-5" data-start="37.4" data-duration="5.9" data-track-index="2" src="voiceover/vo-5.mp3" data-volume="1"></audio>
   </div>
 
   <script>
     window.__timelines = window.__timelines || {};
     var tl = gsap.timeline({ paused: true });
 
-    /* ================= Scene 1 (0 - 7s) ================= */
-    tl.from("#s1-moon", { opacity: 0, scale: 0.7, duration: 1.4, ease: "sine.out" }, 0.2);
     tl.from("#s1-title", { y: 70, opacity: 0, duration: 1.0, ease: "power3.out" }, 0.4);
     tl.from("#s1-sub", { opacity: 0, duration: 0.8, ease: "power1.inOut" }, 1.7);
 
@@ -648,6 +653,12 @@
     // Final scene exception: fade to black at the end
     tl.to("#s5-content", { opacity: 0, duration: 1.2, ease: "power1.inOut" }, 43.4);
     tl.set("#scene5", { visibility: "hidden" }, 44.8);
+
+    tl.from("#s1-moon", { opacity: 0, duration: 1.4, ease: "sine.out" }, 0.2);
+
+    tl.from("#s1-moon", { scale: 0.7, duration: 1.4, ease: "sine.out" }, 0.2);
+
+    gsap.set("#s1-moon", { x: 56, y: 3 });
 
     window.__timelines["main"] = tl;
   </script>

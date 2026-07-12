@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    @font-face {
+      font-family: "Alfa Slab One";
+      src: url("assets/fonts/alfa-slab-one.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+    }
+    body {
+      margin: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #0a0a0a;
+      font-family: "JetBrains Mono", monospace;
+      color: #e8e4da;
+    }
+    .scene {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #0a0a0a;
+    }
+    #scene1 { z-index: 1; }
+    #scene2 { z-index: 2; opacity: 0; }
+    #scene3 { z-index: 3; opacity: 0; }
+    #scene4 { z-index: 4; opacity: 0; }
+    #scene5 { z-index: 5; opacity: 0; }
+
+    .glitch-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1920px;
+      height: 1080px;
+      opacity: 0;
+      z-index: 40;
+      pointer-events: none;
+    }
+    #glitch-r { background: rgba(255, 0, 60, 0.35); }
+    #glitch-g { background: rgba(57, 255, 20, 0.35); }
+    #glitch-b { background: rgba(0, 90, 255, 0.35); }
+
+    .slab { font-family: "Alfa Slab One", serif; font-weight: 400; }
+
+    /* ---------- Scene 1: hook ---------- */
+    #s1-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      padding: 120px 200px;
+      gap: 36px;
+      box-sizing: border-box;
+      text-align: center;
+    }
+    #s1-moon {
+      position: absolute;
+      top: 90px;
+      right: 220px;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 40%, rgba(232,228,218,0.28), rgba(232,228,218,0.05) 60%, rgba(232,228,218,0) 72%);
+    }
+    #s1-title {
+      font-size: 108px;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      max-width: 1400px;
+      color: #e8e4da;
+    }
+    #s1-sub {
+      font-size: 34px;
+      color: #9a958a;
+      letter-spacing: 0.01em;
+    }
+
+    /* ---------- Scene 2: graveyard ---------- */
+    #s2-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      padding: 90px 100px;
+      gap: 52px;
+      box-sizing: border-box;
+    }
+    #s2-heading {
+      font-size: 68px;
+      color: #e8e4da;
+      letter-spacing: -0.03em;
+      text-align: center;
+    }
+    #s2-yard {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 26px;
+    }
+    .tombstone {
+      width: 316px;
+      background: #1b1b1d;
+      border: 2px solid #3a3a3a;
+      border-radius: 150px 150px 8px 8px;
+      padding: 54px 28px 30px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+    }
+    .tomb-rip { font-family: "Alfa Slab One", serif; font-size: 30px; color: #9a958a; letter-spacing: 0.08em; }
+    .tomb-name { font-size: 25px; color: #e8e4da; font-weight: 700; overflow-wrap: anywhere; }
+    .tomb-epitaph { font-size: 16px; line-height: 1.45; color: #9a958a; min-height: 68px; }
+    .tomb-days { font-size: 44px; color: #e8e4da; font-variant-numeric: tabular-nums; }
+    .tomb-days-label { font-size: 16px; color: #9a958a; letter-spacing: 0.12em; }
+    .tomb-commit {
+      font-size: 16px;
+      line-height: 1.4;
+      color: #9a958a;
+      border-top: 1px solid #2b2b2e;
+      padding-top: 12px;
+      width: 100%;
+    }
+    .tomb-commit .msg { color: #e8e4da; }
+    .tomb-graph { display: flex; gap: 5px; margin-top: 2px; }
+    .cell { width: 16px; height: 16px; border-radius: 3px; background-color: #1f2428; border: 1px solid #2b2b2e; }
+    .cell.g1 { background-color: #0e4429; border-color: #0e4429; }
+    .cell.g2 { background-color: #006d32; border-color: #006d32; }
+    .cell.g3 { background-color: #26a641; border-color: #26a641; }
+    #s2-content { gap: 30px; padding: 56px 100px; }
+    #s2-caption {
+      font-size: 30px;
+      color: #9a958a;
+      text-align: center;
+    }
+    #s2-caption em { color: #e8e4da; font-style: normal; }
+    #s2-caption-2 {
+      font-size: 27px;
+      color: #e8e4da;
+      text-align: center;
+    }
+    .tomb-epitaph { min-height: 46px; }
+    .fog {
+      position: absolute;
+      bottom: -180px;
+      width: 1400px;
+      height: 460px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(58,58,58,0.32), rgba(58,58,58,0) 70%);
+      filter: blur(30px);
+      pointer-events: none;
+    }
+    #s2-fog-a { left: -300px; }
+    #s2-fog-b { right: -350px; bottom: -220px; }
+
+    /* ---------- Scene 3: the nudge ---------- */
+    #s3-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      padding: 90px 160px;
+      gap: 44px;
+      box-sizing: border-box;
+    }
+    #s3-content {
+      flex-direction: row;
+      gap: 110px;
+      padding: 80px 180px;
+    }
+    #s3-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 40px;
+      max-width: 760px;
+    }
+    #s3-heading { font-size: 74px; color: #e8e4da; letter-spacing: -0.03em; line-height: 1.15; }
+    #s3-heading span { color: #39FF14; }
+    .s3-bullet { font-size: 28px; color: #9a958a; line-height: 1.5; }
+    .s3-bullet strong { color: #e8e4da; font-weight: 700; }
+
+    /* Phone with Telegram dark-theme chat */
+    #s3-phone {
+      width: 420px;
+      height: 860px;
+      background: #050505;
+      border: 3px solid #3a3a3a;
+      border-radius: 58px;
+      padding: 16px;
+      box-sizing: border-box;
+      box-shadow: 0 0 50px rgba(57,255,20,0.14);
+      flex-shrink: 0;
+    }
+    #s3-screen {
+      width: 100%;
+      height: 100%;
+      background: #0E1621;
+      border-radius: 42px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    #s3-statusbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 26px 8px;
+      font-size: 16px;
+      color: #aebecb;
+      background: #17212B;
+    }
+    #s3-tg-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 18px 14px;
+      background: #17212B;
+      border-bottom: 1px solid #0b111a;
+    }
+    #s3-tg-back { font-size: 26px; color: #64B5EF; }
+    #s3-tg-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #1f7a33;
+      color: #e8f5e9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      font-weight: 700;
+    }
+    #s3-tg-title { display: flex; flex-direction: column; gap: 2px; }
+    #s3-tg-name { font-size: 21px; color: #f5f5f5; font-weight: 700; }
+    #s3-tg-sub { font-size: 16px; color: #64B5EF; }
+    #s3-chat {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 14px;
+      padding: 20px 16px 26px;
+    }
+    #s3-date-pill {
+      align-self: center;
+      font-size: 16px;
+      color: #aebecb;
+      background: rgba(23,33,43,0.9);
+      padding: 5px 14px;
+      border-radius: 14px;
+    }
+    #s3-bubble {
+      align-self: flex-start;
+      max-width: 330px;
+      background: #182533;
+      border-radius: 16px 16px 16px 4px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transform-origin: bottom left;
+    }
+    .s3-msg { font-size: 18px; line-height: 1.5; color: #f5f5f5; }
+    .s3-msg .dim { color: #aebecb; }
+    #s3-msg-next {
+      font-size: 18px;
+      line-height: 1.5;
+      color: #39FF14;
+      background: rgba(57,255,20,0.08);
+      border-left: 3px solid #39FF14;
+      padding: 8px 12px;
+      border-radius: 0 8px 8px 0;
+    }
+    #s3-msg-meta {
+      align-self: flex-end;
+      font-size: 16px;
+      color: #aebecb;
+    }
+
+    /* ---------- Scene 4: resurrection ---------- */
+    #s4-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      padding: 90px 160px;
+      gap: 50px;
+      box-sizing: border-box;
+    }
+    #s4-heading { font-size: 66px; color: #e8e4da; letter-spacing: -0.03em; text-align: center; }
+    #s4-flip-wrap { perspective: 1600px; }
+    #s4-flip {
+      position: relative;
+      width: 620px;
+      height: 460px;
+      transform-style: preserve-3d;
+    }
+    .flip-face {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      text-align: center;
+    }
+    #s4-front {
+      background: #1b1b1d;
+      border: 2px solid #3a3a3a;
+      border-radius: 220px 220px 12px 12px;
+      padding: 50px 40px;
+    }
+    #s4-back {
+      background: #101410;
+      border: 2px solid #39FF14;
+      border-radius: 20px;
+      padding: 50px 40px;
+      transform: rotateY(180deg);
+      box-shadow: 0 0 60px rgba(57,255,20,0.22);
+    }
+    #s4-back .live-name { font-size: 42px; color: #e8e4da; font-weight: 700; }
+    #s4-back .live-status { font-size: 27px; color: #39FF14; }
+    #s4-bars { display: flex; align-items: flex-end; gap: 10px; height: 110px; margin-top: 8px; }
+    .bar { width: 30px; background-color: #39FF14; border-radius: 4px 4px 0 0; }
+    #s4-caption { font-size: 30px; color: #9a958a; text-align: center; }
+    #s4-caption em { color: #39FF14; font-style: normal; }
+
+    /* ---------- Scene 5: end card ---------- */
+    #s5-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      height: 100%;
+      padding: 120px 200px;
+      gap: 34px;
+      box-sizing: border-box;
+      text-align: center;
+    }
+    #s5-title { font-size: 128px; letter-spacing: -0.02em; color: #e8e4da; }
+    #s5-title span { color: #39FF14; }
+    #s5-tagline { font-size: 38px; color: #e8e4da; max-width: 1300px; line-height: 1.4; }
+    #s5-stack { font-size: 25px; color: #9a958a; letter-spacing: 0.06em; margin-top: 18px; }
+  </style>
+</head>
+<body>
+  <div data-hf-id="hf-i657" id="root" data-composition-id="main" data-width="1920" data-height="1080" data-start="0" data-duration="45">
+
+    <!-- Scene 1: hook -->
+    <div data-hf-id="hf-zet7" id="scene1" class="scene">
+      <div data-hf-id="hf-4fhd" id="s1-moon"></div>
+      <div data-hf-id="hf-2prx" id="s1-content">
+        <div data-hf-id="hf-oanw" id="s1-title" class="slab">Every developer<br data-hf-id="hf-x5px">has a graveyard.</div>
+        <div data-hf-id="hf-6sl9" id="s1-sub">47 repos. 5 finished. You know how this goes.</div>
+      </div>
+    </div>
+
+    <!-- Scene 2: graveyard -->
+    <div data-hf-id="hf-qqxc" id="scene2" class="scene">
+      <div data-hf-id="hf-ehzw" id="s2-fog-a" class="fog"></div>
+      <div data-hf-id="hf-n5vr" id="s2-fog-b" class="fog"></div>
+      <div data-hf-id="hf-afum" id="s2-content">
+        <div data-hf-id="hf-9ng9" id="s2-heading" class="slab">Here lie my side projects.</div>
+        <div data-hf-id="hf-9rw3" id="s2-yard">
+          <div data-hf-id="hf-eo17" class="tombstone" id="tomb-1">
+            <div data-hf-id="hf-8ymd" class="tomb-rip">R.I.P.</div>
+            <div data-hf-id="hf-2p8c" class="tomb-name">pistoBot</div>
+            <div data-hf-id="hf-yz7w" class="tomb-epitaph">"Create an AI that chats like you." It never spoke again.</div>
+            <div data-hf-id="hf-ocdm" class="tomb-days" data-days="183">0</div>
+            <div data-hf-id="hf-ztiu" class="tomb-days-label">DAYS UNTOUCHED</div>
+            <div data-hf-id="hf-vall" class="tomb-commit">last commit: <span data-hf-id="hf-w7ks" class="msg">"wip: fix tokenizer"</span>
+              <div data-hf-id="hf-4ghx" class="tomb-graph"><span data-hf-id="hf-fp7t" class="cell g3"></span><span data-hf-id="hf-exk0" class="cell g2"></span><span data-hf-id="hf-pt1n" class="cell g1"></span><span data-hf-id="hf-79q9" class="cell"></span><span data-hf-id="hf-ctg5" class="cell"></span><span data-hf-id="hf-e0d8" class="cell"></span><span data-hf-id="hf-dm27" class="cell"></span><span data-hf-id="hf-esza" class="cell"></span><span data-hf-id="hf-eeo9" class="cell"></span><span data-hf-id="hf-fllc" class="cell"></span></div>
+            </div>
+          </div>
+          <div data-hf-id="hf-605c" class="tombstone" id="tomb-2">
+            <div data-hf-id="hf-1qjd" class="tomb-rip">R.I.P.</div>
+            <div data-hf-id="hf-4h9h" class="tomb-name">Machine-Learning-Journey</div>
+            <div data-hf-id="hf-ngft" class="tomb-epitaph">A repo to track my progress. The journey ended here.</div>
+            <div data-hf-id="hf-si4y" class="tomb-days" data-days="97">0</div>
+            <div data-hf-id="hf-asgq" class="tomb-days-label">DAYS UNTOUCHED</div>
+            <div data-hf-id="hf-5pwd" class="tomb-commit">last commit: <span data-hf-id="hf-2brs" class="msg">"week 3 notes"</span>
+              <div data-hf-id="hf-xd5l" class="tomb-graph"><span data-hf-id="hf-94rc" class="cell g2"></span><span data-hf-id="hf-y3x9" class="cell g3"></span><span data-hf-id="hf-wwx7" class="cell g1"></span><span data-hf-id="hf-wim6" class="cell g1"></span><span data-hf-id="hf-f7ab" class="cell"></span><span data-hf-id="hf-a1ay" class="cell"></span><span data-hf-id="hf-9mzx" class="cell"></span><span data-hf-id="hf-f8zj" class="cell"></span><span data-hf-id="hf-fnak" class="cell"></span><span data-hf-id="hf-egdh" class="cell"></span></div>
+            </div>
+          </div>
+          <div data-hf-id="hf-6rt5" class="tombstone" id="tomb-3">
+            <div data-hf-id="hf-2xgg" class="tomb-rip">R.I.P.</div>
+            <div data-hf-id="hf-qfhk" class="tomb-name">GPT-is-you</div>
+            <div data-hf-id="hf-2nis" class="tomb-epitaph">A language model of me. Abandoned, like my hobbies.</div>
+            <div data-hf-id="hf-t9zo" class="tomb-days" data-days="34">0</div>
+            <div data-hf-id="hf-b6rr" class="tomb-days-label">DAYS UNTOUCHED</div>
+            <div data-hf-id="hf-6wtg" class="tomb-commit">last commit: <span data-hf-id="hf-rk62" class="msg">"almost working lol"</span>
+              <div data-hf-id="hf-yk2o" class="tomb-graph"><span data-hf-id="hf-w4b5" class="cell g1"></span><span data-hf-id="hf-zauc" class="cell g3"></span><span data-hf-id="hf-ywjb" class="cell g3"></span><span data-hf-id="hf-7xu9" class="cell g2"></span><span data-hf-id="hf-vq04" class="cell g1"></span><span data-hf-id="hf-euoi" class="cell"></span><span data-hf-id="hf-gu7n" class="cell"></span><span data-hf-id="hf-h8io" class="cell"></span><span data-hf-id="hf-g1ll" class="cell"></span><span data-hf-id="hf-gfwm" class="cell"></span></div>
+            </div>
+          </div>
+          <div data-hf-id="hf-y3xa" class="tombstone" id="tomb-4">
+            <div data-hf-id="hf-2j5f" class="tomb-rip">R.I.P.</div>
+            <div data-hf-id="hf-2foa" class="tomb-name">snake-typescript</div>
+            <div data-hf-id="hf-b962" class="tomb-epitaph">"SnakeGame + LLM = Fun." The fun lasted two days.</div>
+            <div data-hf-id="hf-iely" class="tomb-days" data-days="12">0</div>
+            <div data-hf-id="hf-bl2s" class="tomb-days-label">DAYS UNTOUCHED</div>
+            <div data-hf-id="hf-6iif" class="tomb-commit">last commit: <span data-hf-id="hf-bwdv" class="msg">"add llm hook (broken)"</span>
+              <div data-hf-id="hf-y5rn" class="tomb-graph"><span data-hf-id="hf-8c5a" class="cell g2"></span><span data-hf-id="hf-vbp3" class="cell g1"></span><span data-hf-id="hf-03ge" class="cell g3"></span><span data-hf-id="hf-zp5d" class="cell g3"></span><span data-hf-id="hf-7587" class="cell g2"></span><span data-hf-id="hf-uxe2" class="cell g1"></span><span data-hf-id="hf-uj31" class="cell g1"></span><span data-hf-id="hf-c2jb" class="cell"></span><span data-hf-id="hf-cguc" class="cell"></span><span data-hf-id="hf-j5dw" class="cell"></span></div>
+            </div>
+          </div>
+          <div data-hf-id="hf-221b" class="tombstone" id="tomb-5">
+            <div data-hf-id="hf-0jma" class="tomb-rip">R.I.P.</div>
+            <div data-hf-id="hf-fye8" class="tomb-name">lifehack2023</div>
+            <div data-hf-id="hf-5a1z" class="tomb-epitaph">Description: "streamlit". That's it. That's the repo.</div>
+            <div data-hf-id="hf-e1fc" class="tomb-days" data-days="4">0</div>
+            <div data-hf-id="hf-bzdt" class="tomb-days-label">DAYS UNTOUCHED</div>
+            <div data-hf-id="hf-7pfi" class="tomb-commit">last commit: <span data-hf-id="hf-ow6r" class="msg">"final version FINAL v2"</span>
+              <div data-hf-id="hf-w68i" class="tomb-graph"><span data-hf-id="hf-0hog" class="cell g1"></span><span data-hf-id="hf-7jj8" class="cell g2"></span><span data-hf-id="hf-03df" class="cell g1"></span><span data-hf-id="hf-0w2g" class="cell g3"></span><span data-hf-id="hf-6cm5" class="cell g2"></span><span data-hf-id="hf-0hrf" class="cell g3"></span><span data-hf-id="hf-6qx6" class="cell g2"></span><span data-hf-id="hf-1ooi" class="cell g3"></span><span data-hf-id="hf-xam9" class="cell g1"></span><span data-hf-id="hf-ir2v" class="cell"></span></div>
+            </div>
+          </div>
+        </div>
+        <div data-hf-id="hf-cro9" id="s2-caption">Cause of death: <em data-hf-id="hf-5zcs">"ooh, a new framework just dropped."</em></div>
+        <div data-hf-id="hf-ykzb" id="s2-caption-2">The ADHD loop: new tech arrives → new repo → the old one never gets finished.</div>
+      </div>
+    </div>
+
+    <!-- Scene 3: the nudge -->
+    <div data-hf-id="hf-ril5" id="scene3" class="scene">
+      <div data-hf-id="hf-xqrz" id="s3-content">
+        <div data-hf-id="hf-mmw3" id="s3-left">
+          <div data-hf-id="hf-lc55" id="s3-heading" class="slab">Then your phone <span data-hf-id="hf-o4se">buzzes.</span></div>
+          <div data-hf-id="hf-g5do" class="s3-bullet" id="s3-bullet-1"><strong data-hf-id="hf-2i1d">A Telegram bot</strong> watches your repos from an always-on server.</div>
+          <div data-hf-id="hf-m3gx" class="s3-bullet" id="s3-bullet-2"><strong data-hf-id="hf-lz8c">Context-rich:</strong> days stale, where you left off, one concrete next step.</div>
+          <div data-hf-id="hf-lqhg" class="s3-bullet" id="s3-bullet-3"><strong data-hf-id="hf-vyz1">Never spam:</strong> once a day max, quiet hours respected.</div>
+        </div>
+        <div data-hf-id="hf-vozw" id="s3-phone">
+          <div data-hf-id="hf-wiz0" id="s3-screen">
+            <div data-hf-id="hf-yba1" id="s3-statusbar"><span data-hf-id="hf-kq0v">09:12</span><span data-hf-id="hf-66wv">5G ▮▮▮</span></div>
+            <div data-hf-id="hf-192j" id="s3-tg-header">
+              <div data-hf-id="hf-b778" id="s3-tg-back">‹</div>
+              <div data-hf-id="hf-rtm1" id="s3-tg-avatar">PN</div>
+              <div data-hf-id="hf-gnz2" id="s3-tg-title">
+                <div data-hf-id="hf-k9nd" id="s3-tg-name">Project Nudge</div>
+                <div data-hf-id="hf-v74z" id="s3-tg-sub">bot</div>
+              </div>
+            </div>
+            <div data-hf-id="hf-v3du" id="s3-chat">
+              <div data-hf-id="hf-8c2h" id="s3-date-pill">Today</div>
+              <div data-hf-id="hf-dhwq" id="s3-bubble">
+                <div data-hf-id="hf-v9g8" class="s3-msg" id="s3-line-1">☠️ <strong data-hf-id="hf-a9zc">GPT-is-you</strong> has been silent for <strong data-hf-id="hf-lwtk">34 days</strong>.</div>
+                <div data-hf-id="hf-zap1" class="s3-msg" id="s3-line-2"><span data-hf-id="hf-547t" class="dim">Where you left off:</span> the WhatsApp chat parser was almost wired up.</div>
+                <div data-hf-id="hf-pjpo" id="s3-msg-next">→ Next step: run the parser on one chat export. ~20 minutes. Ship it.</div>
+                <div data-hf-id="hf-1fv1" id="s3-msg-meta">09:12</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scene 4: resurrection -->
+    <div data-hf-id="hf-gn3i" id="scene4" class="scene">
+      <div data-hf-id="hf-kng8" id="s4-content">
+        <div data-hf-id="hf-3b6b" id="s4-heading" class="slab">And the dead rise.</div>
+        <div data-hf-id="hf-fp6h" id="s4-flip-wrap">
+          <div data-hf-id="hf-1ut0" id="s4-flip">
+            <div data-hf-id="hf-v07g" id="s4-front" class="flip-face">
+              <div data-hf-id="hf-05b9" class="tomb-rip">R.I.P.</div>
+              <div data-hf-id="hf-ui7b" class="tomb-name" style="font-size: 38px;">GPT-is-you</div>
+              <div data-hf-id="hf-6zck" class="tomb-days" style="font-size: 56px;">34</div>
+              <div data-hf-id="hf-cdou" class="tomb-days-label">DAYS UNTOUCHED</div>
+            </div>
+            <div data-hf-id="hf-po62" id="s4-back" class="flip-face">
+              <div data-hf-id="hf-gzm8" class="live-name">GPT-is-you</div>
+              <div data-hf-id="hf-xsht" class="live-status">● pushed 2 minutes ago</div>
+              <div data-hf-id="hf-megj" id="s4-bars">
+                <div data-hf-id="hf-gleg" class="bar" style="height: 14px;"></div>
+                <div data-hf-id="hf-h6pg" class="bar" style="height: 10px;"></div>
+                <div data-hf-id="hf-0l8t" class="bar" style="height: 26px;"></div>
+                <div data-hf-id="hf-ev99" class="bar" style="height: 44px;"></div>
+                <div data-hf-id="hf-dwhf" class="bar" style="height: 68px;"></div>
+                <div data-hf-id="hf-u55u" class="bar" style="height: 96px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div data-hf-id="hf-7w0b" id="s4-caption">One nudge. One commit. <em data-hf-id="hf-st9p">Momentum.</em></div>
+      </div>
+    </div>
+
+    <!-- Scene 5: end card -->
+    <div data-hf-id="hf-kl7j" id="scene5" class="scene">
+      <div data-hf-id="hf-q981" id="s5-content">
+        <div data-hf-id="hf-f45f" id="s5-title" class="slab">PROJECT NUDGE<span data-hf-id="hf-iyzh">.</span></div>
+        <div data-hf-id="hf-7ho9" id="s5-tagline">The accountability agent that haunts your repos. Nicely.</div>
+        <div data-hf-id="hf-2s9o" id="s5-stack">HERMES CRON · GITHUB API · TELEGRAM · RUNS WHILE YOUR MAC SLEEPS</div>
+      </div>
+    </div>
+
+    <!-- Glitch overlays (transition into scene 3) -->
+    <div data-hf-id="hf-9uzo" id="glitch-r" class="glitch-overlay"></div>
+    <div data-hf-id="hf-4dg9" id="glitch-g" class="glitch-overlay"></div>
+    <div data-hf-id="hf-qzsk" id="glitch-b" class="glitch-overlay"></div>
+  </div>
+
+  <script>
+    window.__timelines = window.__timelines || {};
+    var tl = gsap.timeline({ paused: true });
+
+    /* ================= Scene 1 (0 - 7s) ================= */
+    tl.from("#s1-moon", { opacity: 0, scale: 0.7, duration: 1.4, ease: "sine.out" }, 0.2);
+    tl.from("#s1-title", { y: 70, opacity: 0, duration: 1.0, ease: "power3.out" }, 0.4);
+    tl.from("#s1-sub", { opacity: 0, duration: 0.8, ease: "power1.inOut" }, 1.7);
+
+    /* --- T1: blur crossfade S1 -> S2 at 6.5 --- */
+    tl.to("#scene1", { filter: "blur(12px)", scale: 1.03, opacity: 0, duration: 0.6, ease: "power2.inOut" }, 6.5);
+    tl.fromTo("#scene2",
+      { filter: "blur(12px)", scale: 0.97, opacity: 0 },
+      { filter: "blur(0px)", scale: 1, opacity: 1, duration: 0.6, ease: "power2.inOut" }, 6.6);
+
+    /* ================= Scene 2 (7 - 19s) ================= */
+    tl.from("#s2-heading", { y: -40, opacity: 0, duration: 0.7, ease: "power3.out" }, 7.3);
+    tl.from(".tombstone", {
+      y: 160, opacity: 0, duration: 0.9, ease: "power2.out",
+      stagger: 0.18
+    }, 7.7);
+    // Days-dead counters count up (deterministic, timeline-driven)
+    var tombDays = [
+      { sel: "#tomb-1 .tomb-days", n: 183 },
+      { sel: "#tomb-2 .tomb-days", n: 97 },
+      { sel: "#tomb-3 .tomb-days", n: 34 },
+      { sel: "#tomb-4 .tomb-days", n: 12 },
+      { sel: "#tomb-5 .tomb-days", n: 4 }
+    ];
+    tombDays.forEach(function (t, i) {
+      var proxy = { v: 0 };
+      tl.to(proxy, {
+        v: t.n, duration: 1.4, ease: "power1.out",
+        onUpdate: function () {
+          var el = document.querySelector(t.sel);
+          if (el) el.textContent = Math.round(proxy.v).toLocaleString("en-US");
+        }
+      }, 8.6 + i * 0.18);
+    });
+    tl.from("#s2-caption", { opacity: 0, y: 24, duration: 0.7, ease: "power2.out" }, 11.6);
+    tl.from("#s2-caption-2", { opacity: 0, y: 24, duration: 0.7, ease: "power3.out" }, 13.2);
+    // Ambient fog drift (finite repeats: scene ~12s, 6s cycle -> repeat 1, yoyo)
+    tl.to("#s2-fog-a", { x: 220, duration: 6, ease: "sine.inOut", repeat: 1, yoyo: true }, 7.0);
+    tl.to("#s2-fog-b", { x: -260, duration: 6, ease: "sine.inOut", repeat: 1, yoyo: true }, 7.0);
+
+    /* --- T2: glitch S2 -> S3 at 18.8 --- */
+    tl.set("#glitch-r", { opacity: 1, x: 40, y: -8 }, 18.8);
+    tl.set("#glitch-g", { opacity: 1, x: -30, y: 12 }, 18.8);
+    tl.set("#glitch-b", { opacity: 1, x: 15, y: -20 }, 18.8);
+    tl.set("#scene2", { x: -15 }, 18.8);
+    tl.set("#glitch-r", { x: -55, y: 14 }, 18.83);
+    tl.set("#glitch-g", { x: 48, y: -18 }, 18.83);
+    tl.set("#glitch-b", { x: -22, y: 30 }, 18.83);
+    tl.set("#scene2", { x: 18 }, 18.83);
+    tl.set("#glitch-r", { x: 60, y: -25 }, 18.86);
+    tl.set("#glitch-g", { x: -42, y: 20 }, 18.86);
+    tl.set("#glitch-b", { x: 35, y: -12 }, 18.86);
+    tl.set("#scene2", { x: -10 }, 18.86);
+    tl.set("#glitch-r", { x: -35, y: 8 }, 18.89);
+    tl.set("#glitch-g", { x: 30, y: -24 }, 18.89);
+    tl.set("#glitch-b", { x: -48, y: 16 }, 18.89);
+    tl.set("#scene2", { x: 12, opacity: 0 }, 18.92);
+    tl.set("#scene3", { opacity: 1 }, 18.92);
+    tl.set("#glitch-r", { x: 28, y: -14 }, 18.95);
+    tl.set("#glitch-g", { x: -20, y: 10 }, 18.95);
+    tl.set("#glitch-b", { x: 14, y: -8 }, 18.95);
+    tl.set("#glitch-r", { opacity: 0, x: 0, y: 0 }, 19.0);
+    tl.set("#glitch-g", { opacity: 0, x: 0, y: 0 }, 19.0);
+    tl.set("#glitch-b", { opacity: 0, x: 0, y: 0 }, 19.0);
+    tl.set("#scene2", { x: 0 }, 19.0);
+    tl.set("#scene1", { visibility: "hidden" }, 7.3);
+    tl.set("#scene2", { visibility: "hidden" }, 19.05);
+
+    /* ================= Scene 3 (19 - 30s) ================= */
+    tl.from("#s3-heading", { scale: 1.25, opacity: 0, duration: 0.5, ease: "power4.out" }, 19.1);
+    // Phone rises into frame
+    tl.from("#s3-phone", { y: 220, opacity: 0, duration: 0.8, ease: "back.out(1.2)" }, 19.5);
+    // The buzz: quick rotation shake as the notification lands
+    tl.to("#s3-phone", { rotation: 2.4, duration: 0.05, ease: "none" }, 20.5);
+    tl.to("#s3-phone", { rotation: -2.4, duration: 0.05, ease: "none" }, 20.56);
+    tl.to("#s3-phone", { rotation: 1.8, duration: 0.05, ease: "none" }, 20.62);
+    tl.to("#s3-phone", { rotation: -1.8, duration: 0.05, ease: "none" }, 20.68);
+    tl.to("#s3-phone", { rotation: 1.0, duration: 0.05, ease: "none" }, 20.74);
+    tl.to("#s3-phone", { rotation: 0, duration: 0.08, ease: "power1.out" }, 20.8);
+    // Telegram message bubble pops in with the buzz
+    tl.from("#s3-date-pill", { opacity: 0, duration: 0.3, ease: "power1.inOut" }, 20.4);
+    tl.from("#s3-bubble", { scale: 0.5, opacity: 0, y: 30, duration: 0.55, ease: "back.out(1.6)" }, 20.6);
+    // Left-side bullets stagger in while the message sits on screen
+    tl.from("#s3-bullet-1", { x: -40, opacity: 0, duration: 0.6, ease: "power2.out" }, 22.2);
+    tl.from("#s3-bullet-2", { x: -40, opacity: 0, duration: 0.6, ease: "power3.out" }, 23.0);
+    tl.from("#s3-bullet-3", { x: -40, opacity: 0, duration: 0.6, ease: "power2.out" }, 23.8);
+    // Green glow pulse on the phone: 1.2s cycle over ~8s -> repeat 6, yoyo
+    tl.to("#s3-phone", {
+      boxShadow: "0 0 80px rgba(57,255,20,0.32)",
+      duration: 0.6, ease: "sine.inOut", repeat: 6, yoyo: true
+    }, 21.2);
+
+    /* --- T3: blur crossfade S3 -> S4 at 29.4 --- */
+    tl.to("#scene3", { filter: "blur(12px)", scale: 1.03, opacity: 0, duration: 0.6, ease: "power2.inOut" }, 29.4);
+    tl.fromTo("#scene4",
+      { filter: "blur(12px)", scale: 0.97, opacity: 0 },
+      { filter: "blur(0px)", scale: 1, opacity: 1, duration: 0.6, ease: "power2.inOut" }, 29.5);
+
+    tl.set("#scene3", { visibility: "hidden" }, 30.2);
+
+    /* ================= Scene 4 (30 - 37s) ================= */
+    tl.from("#s4-heading", { y: -40, opacity: 0, duration: 0.7, ease: "power3.out" }, 30.2);
+    tl.from("#s4-flip-wrap", { y: 100, opacity: 0, duration: 0.8, ease: "power2.out" }, 30.5);
+    // The flip: tombstone -> living repo card
+    tl.to("#s4-flip", { rotationY: 180, duration: 1.1, ease: "power3.inOut" }, 31.8);
+    tl.from(".bar", { scaleY: 0, transformOrigin: "bottom", duration: 0.5, ease: "power2.out", stagger: 0.1 }, 32.9);
+    tl.from("#s4-caption", { opacity: 0, y: 24, duration: 0.7, ease: "sine.out" }, 33.9);
+
+    /* --- T4: color dip to black S4 -> S5 at 36.5 --- */
+    tl.to("#scene4", { opacity: 0, duration: 0.25, ease: "power2.in" }, 36.5);
+    tl.fromTo("#scene5", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 36.85);
+
+    tl.set("#scene4", { visibility: "hidden" }, 36.9);
+
+    /* ================= Scene 5 (37 - 45s) ================= */
+    tl.from("#s5-title", { scale: 0.88, opacity: 0, duration: 0.9, ease: "power3.out" }, 37.2);
+    tl.from("#s5-tagline", { y: 40, opacity: 0, duration: 0.7, ease: "power2.out" }, 37.9);
+    tl.from("#s5-stack", { opacity: 0, duration: 0.7, ease: "sine.out" }, 38.8);
+    // Final scene exception: fade to black at the end
+    tl.to("#s5-content", { opacity: 0, duration: 1.2, ease: "power1.inOut" }, 43.4);
+    tl.set("#scene5", { visibility: "hidden" }, 44.8);
+
+    window.__timelines["main"] = tl;
+  </script>
+</body>
+</html>
