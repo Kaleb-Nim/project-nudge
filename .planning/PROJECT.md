@@ -12,18 +12,19 @@ When a tracked project goes stale, Kaleb gets a timely, context-rich Telegram nu
 
 ### Validated
 
-(None yet — ship to validate)
+Validated in Phase 1: End-to-End Nudge (2026-07-12 — live nudge delivered to Telegram and human-confirmed):
+
+- [x] Maintain a manual config list of tracked GitHub repos (deliberate commitment, no auto-tracking noise) — deployed config tracks project-nudge, overlay-notes, nim-kaleb
+- [x] Detect inactivity via GitHub commit/push activity (GitHub API is the source of truth for "touched") — two-call `default_branch`-explicit REST pattern, private-repo auth proven
+- [x] Trigger a nudge when a tracked repo crosses the ~20-hour inactivity threshold — real nudges fired for two genuinely stale repos; fresh repo correctly silent
+- [x] Send nudges through Telegram via Hermes (`hermes cron` `--no-agent` `--deliver telegram`, job `d2d6d06e869e`) — delivery, silence, and fail-loud paths all proven live
+- [x] Persist per-project state so reminders survive restarts — atomic write-then-rename `state.json` with real GitHub data (note: "never double-fire" once-per-day gate is Phase 2 scope)
 
 ### Active
 
-- [ ] Maintain a manual config list of tracked GitHub repos (deliberate commitment, no auto-tracking noise)
-- [ ] Detect inactivity via GitHub commit/push activity (GitHub API is the source of truth for "touched")
-- [ ] Trigger a nudge when a tracked repo crosses the ~20-hour inactivity threshold
-- [ ] Send nudges through Telegram via Hermes' Telegram gateway
-- [ ] Nudges are context-rich: last commit message, time inactive, and an LLM-written suggested next step
-- [ ] Rate-limit to at most one reminder per project per day, respecting quiet hours (nudges only ~9am–10pm SGT)
-- [ ] Run as a `hermes cron` job on the Alibaba ECS instance (Singapore, 43.106.3.158)
-- [ ] Persist per-project state (last activity seen, last nudge sent) so reminders survive restarts and never double-fire
+- [ ] Nudges are context-rich: last commit message, time inactive, and an LLM-written suggested next step (last commit + hours inactive done in Phase 1; LLM next step is Phase 3)
+- [ ] Rate-limit to at most one reminder per project per day, respecting quiet hours (nudges only ~9am–10pm SGT) — Phase 2
+- [ ] Run as a `hermes cron` job on the Alibaba ECS instance (Singapore, 43.106.3.158) — Phase 4 (currently runs locally on the Mac; gateway not started, so no unattended fires)
 
 ### Out of Scope
 
@@ -80,4 +81,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-08 after initialization*
+*Last updated: 2026-07-12 after Phase 1 completion (end-to-end nudge proven live)*
