@@ -27,8 +27,8 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Nudge
 
 - [ ] **NUDG-01**: Nudge includes the repo name, last commit message, and how long the repo has been inactive
-- [ ] **NUDG-02**: Nudge includes an LLM-written suggested next step grounded in recent commit context (composed by the Hermes agent from the script's stdout)
-- [ ] **NUDG-03**: Nudge tone is neutral-to-encouraging with a concrete next step — never guilt/shaming copy
+- [x] **NUDG-02**: Nudge includes an LLM-written suggested next step grounded in recent commit context (composed by the Hermes agent from the script's stdout)
+- [x] **NUDG-03**: Nudge tone is neutral-to-encouraging with a concrete next step — never guilt/shaming copy
 
 ### Delivery
 
@@ -85,14 +85,15 @@ Which phases cover which requirements. Updated during roadmap creation.
 | GATE-01 | Phase 2 | Pending |
 | GATE-02 | Phase 2 | Pending |
 | GATE-03 | Phase 2 | Pending |
-| NUDG-02 | Phase 3 | Pending |
-| NUDG-03 | Phase 3 | Pending |
+| NUDG-02 | Phase 3 | Complete |
+| NUDG-03 | Phase 3 | Complete |
 | DLVR-02 | Phase 4 | Pending |
 | OPSR-01 | Phase 4 | Pending |
 | OPSR-02 | Phase 4 | Pending |
 | OPSR-03 | Phase 4 | Pending |
 
 **Coverage:**
+
 - v1 requirements: 16 total
 - Mapped to phases: 16
 - Unmapped: 0 ✓
