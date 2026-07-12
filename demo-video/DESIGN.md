@@ -33,6 +33,8 @@ arrives, warm-free palette throughout. Humor comes from the copy, never the visu
 ## What NOT to Do
 
 - No warm colors, no gradients spanning the frame (H.264 banding), no cartoon ghosts.
-- No real Telegram UI clone — the nudge is a generic dark chat card labeled in text.
+- The nudge scene shows a Telegram-style dark-theme chat on a phone mockup (user
+  decision — it demonstrates the real delivery channel). Keep it recognizable but
+  hand-built: no screenshots or Telegram logo assets.
 - No more than one glitch moment; overuse kills the hit.
 - No fonts outside the two above; no font sizes under 16px.
