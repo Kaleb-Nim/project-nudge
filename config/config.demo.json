@@ -1,0 +1,10 @@
+{
+  "default_stale_hours": 0,
+  "repos": [
+    {
+      "owner": "Kaleb-Nim",
+      "repo": "project-nudge",
+      "stale_hours": 0
+    }
+  ]
+}
